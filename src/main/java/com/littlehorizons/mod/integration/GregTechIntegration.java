@@ -1108,23 +1108,36 @@ public final class GregTechIntegration {
                 2,
                 100);
         }
-        // Chemical Bath: 1 Plant Ball + 100 L Water -> 8 Cellulose Pulp (2 EU/t, 5 s).
+        // Chemical Bath: 1 Plant Ball + 100 L Water -> 12 Cellulose Pulp (2 EU/t, 5 s). The Mortar only gives 8.
         ItemStack plantBall = ItemLookup.find("gregtech:gt.metaitem.02:32020", 1);
         if (plantBall != null) {
             api.addPlain(
                 api.recipeMap("chemicalBathRecipes"),
                 new ItemStack[] { plantBall },
                 new FluidStack[] { new FluidStack(FluidRegistry.WATER, 100) },
-                new ItemStack[] { ItemLookup.cellulose(8) },
+                new ItemStack[] { ItemLookup.cellulose(12) },
                 null,
                 null,
                 2,
                 100);
         }
+        // HV Chemical Reactor and Large Chemical Reactor: 8 Wood Pulp + 3 Sodium Hydroxide Dust -> 32 Cellulose Pulp
+        // (480 EU/t, 10 s). No other reactor recipe of GregTech or the pack uses these two dusts together.
+        boolean woodPulp = firstOre("dustWood", 1) != null && firstOre("dustSodiumHydroxide", 1) != null;
+        if (woodPulp) {
+            api.addOre(
+                api.reactorMaps(),
+                new Object[] { new Object[] { "dustWood", 8 }, new Object[] { "dustSodiumHydroxide", 3 } },
+                null,
+                new ItemStack[] { ItemLookup.cellulose(32) },
+                480,
+                200);
+        }
         FMLLog.info(
-            "[LittleHorizons] Cellulose Pulp recipes: Chad in the Macerator=%s, Plant Ball in the Chemical Bath=%s.",
+            "[LittleHorizons] Cellulose Pulp recipes: Chad in the Macerator=%s, Plant Ball in the Chemical Bath=%s, Wood Pulp in the Chemical Reactor=%s.",
             chad != null,
-            plantBall != null);
+            plantBall != null,
+            woodPulp);
     }
 
     /**
