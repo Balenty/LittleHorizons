@@ -1,0 +1,81 @@
+# Build output and downloads (recreated by Gradle) #
+.gradle/
+.kotlin/
+/build/
+/bin/
+/out/
+/run/
+*.class
+## Dependencies and format rules come from Maven and GitHub, see dependencies.gradle and gradle.properties ##
+/libs/
+/gtnhShared/
+
+# Logs and crash dumps #
+*.log
+*.log.*
+/logs/
+/build-log.txt
+/build-status.txt
+hs_err_pid*
+replay_pid*
+
+# Local scripts: only the generic build scripts belong in the repository #
+*.bat
+*.cmd
+*.ps1
+*.psm1
+*.psd1
+*.sh
+*.zsh
+*.fish
+*.ksh
+!/gradlew
+!/gradlew.bat
+!/build.bat
+
+# Local settings #
+*.env
+.env*
+.java-version
+user.properties
+addon.local.gradle
+addon.local.gradle.kts
+addon.late.local.gradle
+addon.late.local.gradle.kts
+
+# Editors and IDEs #
+.vscode/
+.history/
+.idea/
+*.iml
+*.ipr
+*.iws
+/layout.json
+.project
+.classpath
+.factorypath
+.settings/
+[._]*.sw[a-p]
+[._]*.un~
+*~
+
+# Operating system #
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# LittleHorizons: never publish #
+## Guides and their password (private) ##
+/guide-password.txt
+/LittleHorizons-Guide*.html
+/guide-web/
+/scripts/EncryptGuides.java
+## Internal notes ##
+/CLAUDE.md
+/AGENTS.md
+/PORT-NOTES.md
+/LittleHorizons-Context.md
+.claude/
+## Old files and generated previews ##
+/_to_delete/
+/preview/

@@ -1,0 +1,15 @@
+{
+  "crinkle": {
+    "category": "player",
+    "sounds": [
+      "littlehorizons:crinkle00", "littlehorizons:crinkle01", "littlehorizons:crinkle02",
+      "littlehorizons:crinkle03", "littlehorizons:crinkle04", "littlehorizons:crinkle05"
+    ]
+  },
+  "dunny_flush": {
+    "category": "block",
+    "sounds": [
+      "littlehorizons:dunny_flush"
+    ]
+  }
+}

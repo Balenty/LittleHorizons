@@ -1,0 +1,1226 @@
+{
+  "name": "Little Horizons",
+  "desc": "Everything soft, crinkly and absorbent: from your first Pull-Up to a diaper with a pocket dimension inside. A side chapter for all tiers.",
+  "icon": "littlehorizons:diaper:1",
+  "quests": [
+    {
+      "id": "Q01",
+      "title": "§a§lWelcome to Little Horizons",
+      "desc": "Your body is about to get a mind of its own. Press K to open the Metabolism window and switch Wetness and Messiness on, or simply pick a preset. Both are off by default.\n\n[note]This chapter leads you from a simple Pull-Up all the way to the Void Diaper. Side branches are optional, but they make life a lot more comfortable.[/note]",
+      "x": 20,
+      "y": 308,
+      "size": 48,
+      "pre": [],
+      "done": "metabolism_window",
+      "icon": "minecraft:clock:0",
+      "rewards": [
+        "dreamcraft:CoinAdventure:0 x5"
+      ]
+    },
+    {
+      "id": "Q02",
+      "title": "§a§lBetter Than Nothing",
+      "desc": "The first Pull-Up is on the house, so use it well! Put it into your leggings slot. It only holds 2 Wet and 1 Messy, so do not go on a long mining trip with it.\n\nIn an emergency you can wash it. Or you simply make it to the toilet in time.\n\n[note]Tick the box and claim your Pull-Up. You can make more from Woven Cotton, Cotton, String and White Wool.[/note]",
+      "x": 80,
+      "y": 320,
+      "size": 24,
+      "pre": [
+        "Q01"
+      ],
+      "icon": "littlehorizons:diaper:0",
+      "rewards": [
+        "littlehorizons:diaper:0 x1"
+      ]
+    },
+    {
+      "id": "Q03",
+      "title": "§a§lCloth Encounters",
+      "desc": "The Cloth Diaper holds twice as much as a Pull-Up and can be washed again and again. It will carry you through the whole early game.\n\n[note]Make at least three: one to wear, one to wash and one to dry.[/note]",
+      "x": 164,
+      "y": 308,
+      "size": 48,
+      "pre": [
+        "Q02"
+      ],
+      "gtnh": [
+        43
+      ],
+      "items": [
+        "littlehorizons:diaper:1 x1"
+      ],
+      "rewards": [
+        "enhancedlootbags:lootbag:1 x1",
+        "dreamcraft:CoinTechnician:0 x5"
+      ]
+    },
+    {
+      "id": "Q04",
+      "title": "§2§lTwice the Cloth",
+      "desc": "Two Cloth Diapers and four String in an LV Assembler make a Double Cloth Diaper with room for 6 Wet and 3 Messy. It also protects a little better.\n\n[note]Almost every diaper has a Double version with about one and a half times the capacity.[/note]",
+      "x": 320,
+      "y": 320,
+      "size": 24,
+      "pre": [
+        "Q03"
+      ],
+      "gtnh": [
+        97
+      ],
+      "items": [
+        "littlehorizons:diaper:3 x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q66",
+      "title": "§2§lPulp Fiction",
+      "desc": "Plant Balls are the best source of Cellulose Pulp. Grind one with a Mortar, or put it in a Chemical Bath with 100 L of Water. Either way, one Plant Ball gives 8.\n\nIt is the soft filling of nearly every better diaper and booster, so make a good stock.\n\n[note]Paper works too: grind it to Chad with a Mortar or in a Macerator, then grind the Chad again. One Paper gives 1.[/note]",
+      "x": 272,
+      "y": 368,
+      "size": 24,
+      "pre": [
+        "Q03"
+      ],
+      "items": [
+        "miscutils:item.BasicAgrichemItem:11 x8"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q05",
+      "title": "§6§lIt Crinkles!",
+      "desc": "Cellulose Pulp inside, thin Polyethylene outside. The Plastic Diaper holds 7 Wet and 4 Messy, but it is disposable: no more washing, just grab a new one.\n\n[note]An LV Assembler is enough. The Polyethylene is what makes you wait.[/note]",
+      "x": 452,
+      "y": 308,
+      "size": 48,
+      "pre": [
+        "Q04",
+        "Q66"
+      ],
+      "gtnh": [
+        759
+      ],
+      "items": [
+        "littlehorizons:diaper:2 x1"
+      ],
+      "rewards": [
+        "enhancedlootbags:lootbag:5 x1",
+        "dreamcraft:CoinTechnician:0 x25"
+      ]
+    },
+    {
+      "id": "Q06",
+      "title": "§6§lDouble Bagged",
+      "desc": "Glue two Plastic Diapers together and you get 11 Wet and 6 Messy. That is enough for a proper adventure.\n\n[warn]A full Double diaper slows you down twice as much as a normal one. Change in time![/warn]",
+      "x": 512,
+      "y": 320,
+      "size": 24,
+      "pre": [
+        "Q05"
+      ],
+      "items": [
+        "littlehorizons:diaper:4 x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x25"
+      ]
+    },
+    {
+      "id": "Q07",
+      "title": "§6§lSuper Absorbent",
+      "desc": "All that chemistry finally pays off. The SAP Diaper turns liquid into gel and holds 9 Wet and 5 Messy.\n\nYou need an MV Assembler, Superabsorbent Polymer, Cellulose Pulp, Woven Cotton, thin Polyethylene Sheets and some Glue.",
+      "x": 692,
+      "y": 308,
+      "size": 48,
+      "pre": [
+        "Q06",
+        "Q24"
+      ],
+      "items": [
+        "littlehorizons:diaper:5 x1"
+      ],
+      "rewards": [
+        "enhancedlootbags:lootbag:5 x1",
+        "dreamcraft:CoinTechnicianI:0 x5"
+      ]
+    },
+    {
+      "id": "Q08",
+      "title": "§6§lReady for Orbit",
+      "desc": "14 Wet and 8 Messy: the Double SAP Diaper is the biggest diaper you can get in MV.\n\n[note]Two SAP Diapers and some Glue are all it takes. For anything bigger you need better polymers, and those start in HV.[/note]",
+      "x": 752,
+      "y": 320,
+      "size": 24,
+      "pre": [
+        "Q07"
+      ],
+      "items": [
+        "littlehorizons:diaper:6 x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnicianI:0 x5",
+        "dreamcraft:CoinChemistI:0 x5"
+      ]
+    },
+    {
+      "id": "Q09",
+      "title": "§d§lShopping List for Infinity",
+      "desc": "How do you build a diaper that never gets full? You put a pocket dimension into it, of course.\n\nCollect a LuV Field Generator, a 2³ Spatial Storage Cell, a Quantum Star and four Polydimethylsiloxane Pulp. You also need 288 L of Glue and your clean Double Nano Diaper.",
+      "x": 1136,
+      "y": 272,
+      "size": 24,
+      "pre": [
+        "Q15"
+      ],
+      "gtnh": [
+        1722
+      ],
+      "items": [
+        "@field_generator_luv x1",
+        "@spatial_cell x1",
+        "@quantum_star x1",
+        "@silicone x4"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnicianII:0 x5"
+      ]
+    },
+    {
+      "id": "Q10",
+      "title": "§d§lInto the Void",
+      "desc": "You did it! Whatever goes into the Void Diaper is simply gone. No leaks, no limit, and as much protection as a diaper can give.\n\nFrom your first Pull-Up to a pocket dimension around your waist: congratulations, this is the final goal of the chapter!",
+      "x": 1160,
+      "y": 296,
+      "size": 72,
+      "pre": [
+        "Q15",
+        "Q09"
+      ],
+      "items": [
+        "littlehorizons:diaper:7 x1"
+      ],
+      "choice": [
+        "littlehorizons:plushie:0 x1",
+        "littlehorizons:plushie:1 x1",
+        "littlehorizons:plushie:2 x1",
+        "littlehorizons:plushie:3 x1",
+        "littlehorizons:plushie:4 x1"
+      ],
+      "rewards": [
+        "enhancedlootbags:lootbag:41 x1",
+        "dreamcraft:CoinTechnicianIII:0 x1"
+      ]
+    },
+    {
+      "id": "Q11",
+      "title": "§d§lWhat Happens in the Void...",
+      "desc": "...does not have to stay in the Void. An MV Centrifuge gets everything back out, up to 64 Wet and 32 Messy per run, and you keep the diaper. That makes it a surprisingly good source of Ammonia.\n\n[note]Tick this one off yourself once your Centrifuge has emptied it.[/note]",
+      "x": 1232,
+      "y": 320,
+      "size": 24,
+      "pre": [
+        "Q10"
+      ],
+      "icon": "littlehorizons:diaper:7",
+      "rewards": [
+        "dreamcraft:CoinTechnicianII:0 x5"
+      ]
+    },
+    {
+      "id": "Q12",
+      "title": "§5§lSweet Dreams",
+      "desc": "Made for long nights: the Night Diaper holds 11 Wet and 6 Messy thanks to Surface-Crosslinked SAP. You need an HV Assembler.\n\n[note]Used Night Diapers are not lost: a Centrifuge gives back some of the materials, even a bit of polymer.[/note]",
+      "x": 836,
+      "y": 308,
+      "size": 48,
+      "pre": [
+        "Q08",
+        "Q25"
+      ],
+      "items": [
+        "littlehorizons:diaper:8 x1"
+      ],
+      "rewards": [
+        "enhancedlootbags:lootbag:6 x1",
+        "dreamcraft:CoinTechnicianI:0 x5"
+      ]
+    },
+    {
+      "id": "Q13",
+      "title": "§5§lSleeping In",
+      "desc": "Two Night Diapers and some Glue make a Double Night Diaper: 17 Wet and 9 Messy. Now nobody has to get up before noon.",
+      "x": 896,
+      "y": 320,
+      "size": 24,
+      "pre": [
+        "Q12"
+      ],
+      "items": [
+        "littlehorizons:diaper:9 x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnicianII:0 x1"
+      ]
+    },
+    {
+      "id": "Q14",
+      "title": "§9§lOne Atom Thick",
+      "desc": "Graphene in your diaper? Why not! The Nano Diaper holds 13 Wet and 7 Messy and protects you almost like real armor.\n\nYou need an IV Assembler and six Graphene-SAP per diaper.",
+      "x": 1028,
+      "y": 308,
+      "size": 48,
+      "pre": [
+        "Q13",
+        "Q26"
+      ],
+      "gtnh": [
+        1890
+      ],
+      "items": [
+        "littlehorizons:diaper:10 x1"
+      ],
+      "rewards": [
+        "enhancedlootbags:lootbag:8 x1",
+        "dreamcraft:CoinTechnicianII:0 x5"
+      ]
+    },
+    {
+      "id": "Q15",
+      "title": "§9§lNano, But Bigger",
+      "desc": "20 Wet and 11 Messy. The Double Nano Diaper is the largest diaper that still has a limit. Only the Void can beat it.\n\n[note]Keep a clean one in a safe place. It becomes the core of the Void Diaper.[/note]",
+      "x": 1088,
+      "y": 320,
+      "size": 24,
+      "pre": [
+        "Q14"
+      ],
+      "items": [
+        "littlehorizons:diaper:11 x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnicianII:0 x5"
+      ]
+    },
+    {
+      "id": "Q16",
+      "title": "§2§lA Little Extra",
+      "desc": "A Diaper Cellulose Booster adds 2 Wet and 1 Messy to any diaper that has a limit. Craft it together with a diaper or right-click while you are wearing one.\n\n[note]One booster per diaper. As a bonus it gives you Feather Falling I.[/note]",
+      "x": 368,
+      "y": 368,
+      "size": 24,
+      "pre": [
+        "Q66"
+      ],
+      "items": [
+        "littlehorizons:diaper_booster:0 x3"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q17",
+      "title": "§6§lGel Power",
+      "desc": "The SAP Booster adds 4 Wet and 2 Messy, together with Feather Falling I, Projectile Protection I and Protection I.\n\nIt also works in cheap diapers. Try one in a Cloth Diaper!",
+      "x": 704,
+      "y": 416,
+      "size": 24,
+      "pre": [
+        "Q16",
+        "Q24"
+      ],
+      "items": [
+        "littlehorizons:sap_booster:0 x3"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x25"
+      ]
+    },
+    {
+      "id": "Q18",
+      "title": "§5§lNight Shift",
+      "desc": "6 more Wet, 3 more Messy and stronger protection: Feather Falling II, Projectile Protection II and Protection I. Perfect for a long shift in the workshop.",
+      "x": 848,
+      "y": 416,
+      "size": 24,
+      "pre": [
+        "Q17",
+        "Q25"
+      ],
+      "items": [
+        "littlehorizons:night_booster:0 x3"
+      ],
+      "rewards": [
+        "dreamcraft:CoinChemistI:0 x5"
+      ]
+    },
+    {
+      "id": "Q19",
+      "title": "§9§lMaximum Capacity",
+      "desc": "The Nano Booster adds 7 Wet and 4 Messy with Feather Falling III, Projectile Protection III and Protection I.\n\nPut one into a Double Nano Diaper and you may forget what changing means.",
+      "x": 1040,
+      "y": 416,
+      "size": 24,
+      "pre": [
+        "Q18",
+        "Q26"
+      ],
+      "items": [
+        "littlehorizons:nano_booster:0 x3"
+      ],
+      "rewards": [
+        "dreamcraft:CoinChemistIII:0 x1"
+      ]
+    },
+    {
+      "id": "Q20",
+      "title": "§6§lSomething Sour",
+      "desc": "Every good diaper starts with chemistry. React Propene with 3000 L of Oxygen in an MV Chemical Reactor to get Acrylic Acid.\n\n[note]This is the first of four steps towards Superabsorbent Polymer.[/note]",
+      "x": 512,
+      "y": 464,
+      "size": 24,
+      "pre": [
+        "Q05"
+      ],
+      "items": [
+        "littlehorizons:acrylic_acid_cell:0 x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinChemist:0 x25"
+      ]
+    },
+    {
+      "id": "Q21",
+      "title": "§6§lHelping Hands of Chemistry",
+      "desc": "The next reaction needs two helpers: Sodium Hydroxide to neutralise the acid and Sodium Persulfate to start the polymerisation. Bring three dusts and a cell of the fluid.\n\nLook both up in NEI and set up a small stock. You will use them again and again.",
+      "x": 560,
+      "y": 512,
+      "size": 24,
+      "pre": [
+        "Q20"
+      ],
+      "fluid": "sodiumpersulfate x100",
+      "items": [
+        "@sodium_hydroxide x3"
+      ],
+      "rewards": [
+        "dreamcraft:CoinChemist:0 x25"
+      ]
+    },
+    {
+      "id": "Q22",
+      "title": "§6§lWobbly Stuff",
+      "desc": "Acrylic Acid, Sodium Hydroxide and Sodium Persulfate turn into a wobbly gel. It is already full of water, so it will not absorb anything yet.\n\nYou get your empty cell back.",
+      "x": 560,
+      "y": 464,
+      "size": 24,
+      "pre": [
+        "Q20",
+        "Q21"
+      ],
+      "items": [
+        "littlehorizons:sap_gel:0 x4"
+      ],
+      "rewards": [
+        "dreamcraft:CoinChemist:0 x25"
+      ]
+    },
+    {
+      "id": "Q23",
+      "title": "§6§lDry Humor",
+      "desc": "Put the SAP Gel into an MV Dehydrator to pull the water out again. You get 250 L of Water back per gel, so do not forget a fluid output.",
+      "x": 608,
+      "y": 464,
+      "size": 24,
+      "pre": [
+        "Q22"
+      ],
+      "gtnh": [
+        1614
+      ],
+      "items": [
+        "littlehorizons:dry_sap_gel:0 x4"
+      ],
+      "rewards": [
+        "dreamcraft:CoinChemistI:0 x5"
+      ]
+    },
+    {
+      "id": "Q24",
+      "title": "§6§lThe Thirsty Powder",
+      "desc": "Macerate the Dry SAP Gel and you finally have Superabsorbent Polymer, two per gel. This powder soaks up many times its own weight.\n\n[note]Automate this chain. Diapers, boosters and all better polymers need it.[/note]",
+      "x": 644,
+      "y": 452,
+      "size": 48,
+      "pre": [
+        "Q23"
+      ],
+      "items": [
+        "littlehorizons:sap_powder:0 x8"
+      ],
+      "rewards": [
+        "enhancedlootbags:lootbag:5 x1",
+        "dreamcraft:CoinChemistI:0 x5"
+      ]
+    },
+    {
+      "id": "Q25",
+      "title": "§5§lSkin Deep",
+      "desc": "Ethylene Glycol gives every grain of polymer a tougher shell. It keeps absorbing even when you sit on it.\n\nReact four Superabsorbent Polymer with 1000 L of Ethylene Glycol in an HV Chemical Reactor.",
+      "x": 800,
+      "y": 464,
+      "size": 24,
+      "pre": [
+        "Q24"
+      ],
+      "items": [
+        "littlehorizons:surface_crosslinked_sap:0 x4"
+      ],
+      "rewards": [
+        "dreamcraft:CoinChemistI:0 x5"
+      ]
+    },
+    {
+      "id": "Q26",
+      "title": "§9§lSpace Age Fluff",
+      "desc": "One Graphene Dust and 1000 L of Sulfuric Acid turn four Surface-Crosslinked SAP into Graphene-SAP. You need an IV Chemical Reactor.\n\nThis is the best absorber known to science.",
+      "x": 992,
+      "y": 464,
+      "size": 24,
+      "pre": [
+        "Q25"
+      ],
+      "items": [
+        "littlehorizons:graphene_sap:0 x4"
+      ],
+      "rewards": [
+        "enhancedlootbags:lootbag:8 x1",
+        "dreamcraft:CoinChemistIII:0 x1"
+      ]
+    },
+    {
+      "id": "Q27",
+      "title": "§a§lOops!",
+      "desc": "It happens to everyone. Sooner or later your diaper has to take care of it. Watch the HUD to see how much room is left.\n\nNot a fan of surprises? Then build a Dunny next.\n\n[note]Without a diaper it ends up in your pants, which slows you down for a while. Without pants you freeze with embarrassment for 15 seconds.[/note]",
+      "x": 128,
+      "y": 128,
+      "size": 24,
+      "pre": [
+        "Q02"
+      ],
+      "done": "get_used_to_it",
+      "icon": "littlehorizons:diaper:1",
+      "rewards": [
+        "dreamcraft:CoinAdventure:0 x5"
+      ]
+    },
+    {
+      "id": "Q28",
+      "title": "§a§lKnow Yourself",
+      "desc": "Too many accidents, or too few? Press K and pick a preset such as Toddler or Newborn, or adjust the five settings yourself.\n\n[note]Eating and drinking have an influence too. A big meal does not stay without consequences.[/note]",
+      "x": 224,
+      "y": 128,
+      "size": 24,
+      "pre": [
+        "Q29"
+      ],
+      "done": "metabolism_settings",
+      "icon": "minecraft:comparator:0",
+      "rewards": [
+        "dreamcraft:CoinAdventure:0 x5"
+      ]
+    },
+    {
+      "id": "Q29",
+      "title": "§a§lPorcelain Throne",
+      "desc": "Yes, there is a toilet in this mod. A visit to the Dunny resets your control, so you will have fewer accidents for a while.\n\nNobody forces you to use it, of course.",
+      "x": 176,
+      "y": 128,
+      "size": 24,
+      "pre": [
+        "Q27"
+      ],
+      "items": [
+        "littlehorizons:dunny:0 x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x5"
+      ]
+    },
+    {
+      "id": "Q30",
+      "title": "§a§lGood Night, Sleep Tight",
+      "desc": "Accidents do not stop when you sleep. Go to bed with a fresh diaper and check it in the morning.\n\n[note]Small diapers may leak overnight. Underpads and better diapers help.[/note]",
+      "x": 224,
+      "y": 80,
+      "size": 24,
+      "pre": [
+        "Q27"
+      ],
+      "done": "slept_in_diaper",
+      "icon": "minecraft:bed:0",
+      "rewards": [
+        "dreamcraft:CoinSurvivor:0 x5"
+      ]
+    },
+    {
+      "id": "Q31",
+      "title": "§a§lTime for a Change",
+      "desc": "Changing on the Changing Table gives you Regeneration and Haste. It lasts four times as long when a friend changes you: lie down and let them do the work. Both of you get the bonus.\n\n[note]Every change uses a bit of Baby Powder or Diaper Rash Cream. Have some with you![/note]",
+      "x": 212,
+      "y": 212,
+      "size": 48,
+      "pre": [
+        "Q03"
+      ],
+      "items": [
+        "littlehorizons:changing_table:* x1"
+      ],
+      "rewards": [
+        "enhancedlootbags:lootbag:1 x1",
+        "dreamcraft:CoinTechnician:0 x5"
+      ]
+    },
+    {
+      "id": "Q32",
+      "title": "§2§lPowder Room",
+      "desc": "Craft an empty Baby Powder Bottle from 3 Wood Planks, Light Blue Dye, a Saw and a Paint Brush. Grind Flour or Talc in a Mortar to get Baby Powder, then right-click with the empty bottle to fill it. 32 Powder make 32 uses.\n\nA dusting protects you from rash for 5 minutes, and you need it for every change.",
+      "x": 272,
+      "y": 224,
+      "size": 24,
+      "pre": [
+        "Q31"
+      ],
+      "items": [
+        "littlehorizons:baby_powder:0 x32",
+        "littlehorizons:baby_powder_tin:32 x1",
+        "littlehorizons:baby_powder_tin:0 x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q33",
+      "title": "§2§lWipe Out",
+      "desc": "Have Wet Wipes with you when you change. It takes a third less time and the bonus lasts one and a half times as long.\n\nThey are great for small puddles too.",
+      "x": 320,
+      "y": 224,
+      "size": 24,
+      "pre": [
+        "Q32"
+      ],
+      "items": [
+        "littlehorizons:wet_wipes:0 x16"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q34",
+      "title": "§6§lNo More Rash Decisions",
+      "desc": "If you stay in a completely full diaper for too long, you get a rash. Diaper Rash Cream heals 2 hearts and protects you for 20 minutes.\n\nMix Zincite, Canola and Lubricant in an MV Mixer. One tube lasts for 32 uses.",
+      "x": 512,
+      "y": 224,
+      "size": 24,
+      "pre": [
+        "Q35"
+      ],
+      "items": [
+        "littlehorizons:rash_cream:* x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinChemist:0 x25"
+      ]
+    },
+    {
+      "id": "Q35",
+      "title": "§6§lStay Dry",
+      "desc": "Put Underpads where leaks could happen, for example on your bed. They catch the mess before it reaches the floor.\n\nReplace them when they are stained.",
+      "x": 464,
+      "y": 224,
+      "size": 24,
+      "pre": [
+        "Q33"
+      ],
+      "items": [
+        "littlehorizons:underpad:* x5"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x25"
+      ]
+    },
+    {
+      "id": "Q36",
+      "title": "§2§lThe Bag Goes Everywhere",
+      "desc": "18 slots for diapers, powder, wipes and everything else you need on the road. Used diapers go into the bag as well, so you can throw them away at home.",
+      "x": 272,
+      "y": 176,
+      "size": 24,
+      "pre": [
+        "Q31"
+      ],
+      "items": [
+        "littlehorizons:diaper_bag:* x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q37",
+      "title": "§2§lShelf Care",
+      "desc": "The Diaper Shelf keeps your supplies tidy and shows what is inside. It also takes powder, cream, bottles and many other care items.\n\nDuring a change on the Changing Table, cream, powder and Wet Wipes you do not carry are taken automatically from a shelf up to 3 blocks beside or above you. Fresh diapers are not, so take one out first.\n\n[note]Recolor it with a dye and a Paint Brush.[/note]",
+      "x": 320,
+      "y": 176,
+      "size": 24,
+      "pre": [
+        "Q36"
+      ],
+      "items": [
+        "littlehorizons:diaper_shelf:* x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q38",
+      "title": "§2§lOut of Sight, Out of Smell",
+      "desc": "A Diaper Pail within 4 blocks of your Changing Table catches used diapers by itself. You can also right-click it with your Diaper Bag to empty all used ones at once.\n\n[note]Hoppers and pipes can pull them out again. Next stop: recycling![/note]",
+      "x": 368,
+      "y": 176,
+      "size": 24,
+      "pre": [
+        "Q37"
+      ],
+      "items": [
+        "littlehorizons:diaper_pail:0 x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q39",
+      "title": "§a§lLaundry Day",
+      "desc": "Pull-Ups and Cloth Diapers are reusable. Wash a used one as soon as you can, because the next accident will not wait!\n\nRight-click a Cauldron full of water with it, or let a Simple Washer or an Ore Washing Plant do the work. The diaper comes out Soaked and has to dry before you can wear it again.\n\n[note]One of these machines is enough, and every tier counts.[/note]",
+      "x": 80,
+      "y": 560,
+      "size": 24,
+      "pre": [
+        "Q02"
+      ],
+      "anyOf": [
+        "minecraft:cauldron:0 x1",
+        "ore:lhSimpleWasher x1",
+        "ore:lhOreWasher x1"
+      ],
+      "icon": "minecraft:cauldron:0",
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x5"
+      ]
+    },
+    {
+      "id": "Q65",
+      "title": "§a§lHang Out to Dry",
+      "desc": "A Soaked diaper is clean again, but nobody wants to wear it like that. Hang it on a Drying Rack or put it into a Furnace.\n\nLater on, a Centrifuge, Dehydrator, Spinmatron or Utupu-Tanuri can dry it as well.\n\n[note]One of these machines is enough, and every tier counts. The Utupu-Tanuri has to be in Dehydrator mode.[/note]",
+      "x": 128,
+      "y": 560,
+      "size": 24,
+      "pre": [
+        "Q39"
+      ],
+      "anyOf": [
+        "ore:lhFurnace x1",
+        "TConstruct:Armor.DryingRack:0 x1",
+        "ore:lhCentrifuge x1",
+        "ore:lhDehydrator x1",
+        "ore:lhSpinmatron x1",
+        "ore:lhUtupuTanuri x1"
+      ],
+      "icon": "TConstruct:Armor.DryingRack:0",
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x5"
+      ]
+    },
+    {
+      "id": "Q40",
+      "title": "§a§lCleanup Crew",
+      "desc": "Did something leak? A Rag wipes up 3 puddles, a Mop manages 10. Do not walk through a puddle, it is slippery!\n\nA soaked Rag or Mop is washed just like a diaper, see \"Laundry Day\". It does not have to dry and is ready to use right away.",
+      "x": 128,
+      "y": 608,
+      "size": 24,
+      "pre": [
+        "Q65"
+      ],
+      "items": [
+        "littlehorizons:rag:* x1",
+        "littlehorizons:mop:* x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x5"
+      ]
+    },
+    {
+      "id": "Q41",
+      "title": "§6§lWaste Not, Want Not",
+      "desc": "Disposable diapers cannot be washed, but they are far from useless. A Centrifuge or Fluid Extractor turns wet ones into Ammonia. The Centrifuge also gives back some of the materials.\n\nConnect your Diaper Pail and let the pipes do the rest.\n\n[note]Tick this one off yourself once your first diaper is recycled.[/note]",
+      "x": 500,
+      "y": 548,
+      "size": 48,
+      "pre": [
+        "Q05"
+      ],
+      "icon": "littlehorizons:diaper:2",
+      "rewards": [
+        "enhancedlootbags:lootbag:5 x1",
+        "dreamcraft:CoinChemist:0 x25"
+      ]
+    },
+    {
+      "id": "Q42",
+      "title": "§6§lBrown Gold",
+      "desc": "Washing and recycling leave something behind. Turn it into Methane in a Fluid Extractor, or into Fertilizer with Ash and Water in a Chemical Reactor.\n\nYour crops do not ask questions.",
+      "x": 560,
+      "y": 560,
+      "size": 24,
+      "pre": [
+        "Q41"
+      ],
+      "items": [
+        "littlehorizons:feces:0 x4"
+      ],
+      "rewards": [
+        "dreamcraft:CoinFarmer:0 x25"
+      ]
+    },
+    {
+      "id": "Q43",
+      "title": "§2§lPrinted with Love",
+      "desc": "White is boring. An LV Printer puts one of 15 cute designs directly onto a clean, plain white Cloth Diaper or Pull-Up, using Water Mixed Dye. The circuit number selects the design: set it in the circuit slot at the bottom right of the Printer.\n\nPrinted diapers can't be printed again. Bleach them in a Chemical Bath with 100 L Chlorine to make them white again.\n\nAny design counts.",
+      "x": 416,
+      "y": 272,
+      "size": 24,
+      "pre": [
+        "Q04"
+      ],
+      "gtnh": [
+        1792
+      ],
+      "items": [
+        "printed:cloth"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q44",
+      "title": "§6§lLimited Edition",
+      "desc": "Now for the plastic ones: any clean, plain disposable diaper goes into the Printer, this time with Chemical Dye. The circuit in the circuit slot selects the design, with the same numbers as for cloth.\n\nBunnies, paws, petals, snow or a tiny dragon? Collect them all!",
+      "x": 560,
+      "y": 272,
+      "size": 24,
+      "pre": [
+        "Q43",
+        "Q05"
+      ],
+      "items": [
+        "printed:plastic"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x25"
+      ]
+    },
+    {
+      "id": "Q45",
+      "title": "§a§lBehind Bars",
+      "desc": "A bed with rails, so nobody falls out. The Crib works like a normal bed and comes in White, Oak, Pastel Blue and Pastel Pink.\n\nThis is the beginning of your own nursery.",
+      "x": 164,
+      "y": 692,
+      "size": 48,
+      "pre": [
+        "Q03"
+      ],
+      "items": [
+        "littlehorizons:crib:* x1"
+      ],
+      "rewards": [
+        "enhancedlootbags:lootbag:1 x1",
+        "dreamcraft:CoinTechnician:0 x5"
+      ]
+    },
+    {
+      "id": "Q46",
+      "title": "§2§lRound and Round",
+      "desc": "Hang the Baby Mobile above your Crib. After a full night of sleep you wake up with Absorption II.\n\n[note]Above a Changing Table it gives Speed I after a change instead.[/note]",
+      "x": 320,
+      "y": 656,
+      "size": 24,
+      "pre": [
+        "Q45"
+      ],
+      "items": [
+        "littlehorizons:baby_mobile:* x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q47",
+      "title": "§2§lSomebody to Hug",
+      "desc": "Teddy, Wolf, Husky, Tiger or Cat: everybody needs a friend. Right-click your Plushie for a cuddle.\n\n[note]Put it next to your Crib. After a good night, each one gives you a different bonus.[/note]",
+      "x": 272,
+      "y": 704,
+      "size": 24,
+      "pre": [
+        "Q45"
+      ],
+      "items": [
+        "littlehorizons:plushie:* x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinAdventure:0 x15"
+      ]
+    },
+    {
+      "id": "Q48",
+      "title": "§2§lAfraid of the Dark?",
+      "desc": "Moon, Star, Cloud or Heart. The Nightlight shines softly, but it is bright enough to keep monsters from spawning next to your bed.",
+      "x": 320,
+      "y": 704,
+      "size": 24,
+      "pre": [
+        "Q47"
+      ],
+      "items": [
+        "littlehorizons:nightlight:* x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q49",
+      "title": "§2§lSoft Landing",
+      "desc": "Six White Carpets and two dyes make six Playmats. Choose between Pastel Quilt, Rainbow, Starry Sky and Checkerboard.\n\n[note]You can put Toy Blocks, Plushies and Nightlights directly on the mats.[/note]",
+      "x": 368,
+      "y": 704,
+      "size": 24,
+      "pre": [
+        "Q48"
+      ],
+      "items": [
+        "littlehorizons:playmat:* x6"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q50",
+      "title": "§2§lBuilding Blocks",
+      "desc": "You build huge factories every day. Now build something important: a tower of Toy Blocks.\n\nThere are four sets, from Primary to Natural Wood.",
+      "x": 416,
+      "y": 704,
+      "size": 24,
+      "pre": [
+        "Q49"
+      ],
+      "items": [
+        "littlehorizons:toy_blocks:* x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q51",
+      "title": "§6§lLicense to Drive",
+      "desc": "Beep beep! Twelve Polyethylene Sheets, some Rubber and two Steel Rods make your first car in an LV Assembler. It is available in 16 colors.\n\nIt will not replace your jetpack, but does your jetpack have a horn?",
+      "x": 500,
+      "y": 692,
+      "size": 48,
+      "pre": [
+        "Q50"
+      ],
+      "gtnh": [
+        759
+      ],
+      "items": [
+        "littlehorizons:ride_on_car:* x1"
+      ],
+      "rewards": [
+        "enhancedlootbags:lootbag:5 x1",
+        "dreamcraft:CoinAdventure:0 x25"
+      ]
+    },
+    {
+      "id": "Q52",
+      "title": "§2§lBottoms Up",
+      "desc": "A Glass Bottle, a Rubber Sheet and a Knife: your Baby Bottle holds 8 sips. Fill it with one of 13 drinks, and each one has its own effect.\n\n[note]What goes in must come out. Keep an eye on your HUD.[/note]",
+      "x": 272,
+      "y": 32,
+      "size": 24,
+      "pre": [
+        "Q30"
+      ],
+      "items": [
+        "littlehorizons:baby_bottle:* x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinCook:0 x15"
+      ]
+    },
+    {
+      "id": "Q53",
+      "title": "§2§lThirteen Flavors",
+      "desc": "Sweet Milk heals you, Cocoa Milk makes you fast, the carrot drink lets you see in the dark and the coconut one lets you breathe under water.\n\nTry them all and find your favorite!",
+      "x": 320,
+      "y": 32,
+      "size": 24,
+      "pre": [
+        "Q52"
+      ],
+      "done": "taste_tester",
+      "icon": "minecraft:milk_bucket:0",
+      "rewards": [
+        "dreamcraft:CoinCook:0 x15",
+        "enhancedlootbags:lootbag:28 x1"
+      ]
+    },
+    {
+      "id": "Q54",
+      "title": "§2§lA Mold for Comfort",
+      "desc": "Work a Blank Cast into the shape of a Pacifier with a Hammer and a File, then pour Molten Steel over it to get a permanent mold.\n\n[note]A Forming Press can copy the mold later.[/note]",
+      "x": 272,
+      "y": 80,
+      "size": 24,
+      "pre": [
+        "Q28"
+      ],
+      "items": [
+        "littlehorizons:pacifier_form:0 x1",
+        "littlehorizons:pacifier_cast:0 x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinSmith:0 x15"
+      ]
+    },
+    {
+      "id": "Q55",
+      "title": "§2§lPeace and Quiet",
+      "desc": "Molten Rubber plus your mold makes a black Pacifier. Wear it as a Bauble: you freeze 40% shorter after an accident, and rash comes only half as fast.\n\n[note]Recolor it in a Chemical Reactor. There are 16 colors.[/note]",
+      "x": 308,
+      "y": 68,
+      "size": 48,
+      "pre": [
+        "Q54"
+      ],
+      "items": [
+        "littlehorizons:pacifier:* x1"
+      ],
+      "rewards": [
+        "enhancedlootbags:lootbag:4 x1",
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q56",
+      "title": "§2§lLeak Proof",
+      "desc": "Seven Rubber Sheets and some Glue keep everything where it belongs. Wear Plastic Pants in your belt slot and leaks are a thing of the past.",
+      "x": 272,
+      "y": 128,
+      "size": 24,
+      "pre": [
+        "Q28"
+      ],
+      "items": [
+        "littlehorizons:plastic_pants:0 x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q57",
+      "title": "§2§lUnder Lock and Key",
+      "desc": "32 Chains make sure that nobody opens these pants alone. A friend puts them on you, and they come off when somebody changes you on the Changing Table, or when you no longer allow them.\n\n[warn]For two players. You have to allow it in the Metabolism window (K) first.[/warn]",
+      "x": 320,
+      "y": 128,
+      "size": 24,
+      "pre": [
+        "Q56"
+      ],
+      "items": [
+        "littlehorizons:lockable_plastic_pants:0 x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q58",
+      "title": "§2§lDo Not Wander Off",
+      "desc": "Some adventurers get lost between two chests, especially with a full diaper. With the Toddler Leash a friend can guide them safely to the Changing Table.\n\n[note]For two players. The one on the leash has to allow it in the Metabolism window (K).[/note]",
+      "x": 368,
+      "y": 128,
+      "size": 24,
+      "pre": [
+        "Q57"
+      ],
+      "items": [
+        "littlehorizons:toddler_leash:0 x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinAdventure:0 x15"
+      ]
+    },
+    {
+      "id": "Q59",
+      "title": "§2§lDinner Is Served",
+      "desc": "Take a seat! In the High Chair every effect from your Baby Bottle lasts four times as long. Put food and a bottle on the tray and enjoy your meal.\n\n[note]Sneak to get up again.[/note]",
+      "x": 368,
+      "y": 32,
+      "size": 24,
+      "pre": [
+        "Q53"
+      ],
+      "items": [
+        "littlehorizons:high_chair:* x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinCook:0 x15"
+      ]
+    },
+    {
+      "id": "Q60",
+      "title": "§2§lOpen Wide!",
+      "desc": "Here comes the airplane! Give a Baby Bottle to a friend in the High Chair and the effect lasts five times as long, for both of you.\n\n[note]For two players. You can skip this quest if you play alone.[/note]",
+      "x": 416,
+      "y": 32,
+      "size": 24,
+      "pre": [
+        "Q59"
+      ],
+      "done": "here_comes_the_airplane",
+      "icon": "minecraft:bread:0",
+      "rewards": [
+        "dreamcraft:CoinCook:0 x15"
+      ]
+    },
+    {
+      "id": "Q61",
+      "title": "§2§lDressed to Impress",
+      "desc": "A onesie keeps your diaper in place, so a full one slows you down only half as much. It goes into a Baubles slot and does not take up an armor slot.\n\n[note]Your onesie grows with your diaper. Everybody can see how full it is![/note]",
+      "x": 272,
+      "y": 272,
+      "size": 24,
+      "pre": [
+        "Q03"
+      ],
+      "items": [
+        "littlehorizons:onesie:0 x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q62",
+      "title": "§2§lEighteen Outfits",
+      "desc": "Dragon, lion, rocket or alligator? An LV Printer turns your plain onesie into one of 18 designs. Any dye fluid of the right color works, Water Mixed or Chemical. The circuit number selects the design: set it in the circuit slot at the bottom right of the Printer.\n\nCircuits 1 to 6 give the same design on onesies and diapers, with the same dye color, for a perfect match.\n\nWant another design? 100 L Chlorine in a Chemical Bath makes a printed onesie white again.",
+      "x": 368,
+      "y": 272,
+      "size": 24,
+      "pre": [
+        "Q61"
+      ],
+      "gtnh": [
+        1792
+      ],
+      "anyOf": [
+        "littlehorizons:onesie:1 x1",
+        "littlehorizons:onesie:2 x1",
+        "littlehorizons:onesie:3 x1",
+        "littlehorizons:onesie:4 x1",
+        "littlehorizons:onesie:5 x1",
+        "littlehorizons:onesie:6 x1",
+        "littlehorizons:onesie:7 x1",
+        "littlehorizons:onesie:8 x1",
+        "littlehorizons:onesie:9 x1",
+        "littlehorizons:onesie:10 x1",
+        "littlehorizons:onesie:11 x1",
+        "littlehorizons:onesie:12 x1",
+        "littlehorizons:onesie:13 x1",
+        "littlehorizons:onesie:14 x1",
+        "littlehorizons:onesie:15 x1",
+        "littlehorizons:onesie:16 x1",
+        "littlehorizons:onesie:17 x1",
+        "littlehorizons:onesie:18 x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q63",
+      "title": "§2§lGood Fences",
+      "desc": "Rails and a gate turn a few Playmats into a proper playpen. Nobody can jump over the rails: you go in and out through the gate. It has no lock and opens from both sides.\n\n[note]Rails and gate can stand directly on the mats. Available in the same four styles as the Crib.[/note]",
+      "x": 368,
+      "y": 656,
+      "size": 24,
+      "pre": [
+        "Q49"
+      ],
+      "items": [
+        "littlehorizons:playpen_rail:* x8",
+        "littlehorizons:playpen_gate:* x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q64",
+      "title": "§2§lPlaytime!",
+      "desc": "Nine Playmats in a 3x3 square make a play area. Your control does not drop while you are on it.\n\nAdd a Toy Block and a Plushie, and it even recovers slowly, up to half. Place them directly on the mats.",
+      "x": 416,
+      "y": 656,
+      "size": 24,
+      "pre": [
+        "Q50"
+      ],
+      "done": "play_area_toys",
+      "icon": "littlehorizons:playmat:1",
+      "rewards": [
+        "dreamcraft:CoinAdventure:0 x15"
+      ]
+    },
+    {
+      "id": "Q67",
+      "title": "§2§lSpoon Fed",
+      "desc": "Paint a Bowl white with White Dye and a Paint Brush and hammer an Iron Rod into a spoon: that makes an empty Baby Bowl. Then fill it with fruit, vegetables or porridge and a Mortar.\n\nThat gives you 8 spoons, and each one works just like a sip from the Baby Bottle. When the bowl is empty, simply fill it again.\n\n[note]It tastes best in the High Chair: the effect lasts four times as long there.[/note]",
+      "x": 368,
+      "y": 80,
+      "size": 24,
+      "pre": [
+        "Q59"
+      ],
+      "items": [
+        "littlehorizons:baby_bowl:8 x1",
+        "filled:bowl x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinCook:0 x15"
+      ]
+    }
+  ]
+}

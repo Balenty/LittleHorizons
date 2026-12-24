@@ -1,0 +1,58 @@
+package com.littlehorizons.mod.integration;
+
+import net.minecraft.entity.player.EntityPlayer;
+
+import cpw.mods.fml.common.FMLLog;
+import cpw.mods.fml.common.Loader;
+
+/**
+ * Soft dependency on Better Questing: everything that touches its classes is in {@link QuestChapter}, which is only
+ * loaded when the mod is installed. If something in Better Questing changed, the chapter is switched off with a log
+ * line and the game goes on without it.
+ */
+public final class QuestIntegration {
+
+    private static boolean active;
+    private static int timer;
+
+    private QuestIntegration() {}
+
+    /** Better Questing has read its quests and all progress by now, and no player is logged in yet. */
+    public static void serverStarted() {
+        active = false;
+        if (!Loader.isModLoaded("betterquesting")) return;
+        try {
+            QuestChapter.install();
+            active = true;
+        } catch (Throwable t) {
+            failed(t);
+        }
+    }
+
+    /** Once per second: brings the chapter back if an operator has reloaded the default quests. */
+    public static void serverTick() {
+        if (!active || ++timer < 20) return;
+        timer = 0;
+        try {
+            QuestChapter.restoreIfMissing();
+        } catch (Throwable t) {
+            failed(t);
+        }
+    }
+
+    /** Once per second and player: completes the checkbox quests of things the player has done. */
+    public static void checkPlayer(EntityPlayer player) {
+        if (!active) return;
+        try {
+            QuestChapter.checkPlayer(player);
+        } catch (Throwable t) {
+            failed(t);
+        }
+    }
+
+    private static void failed(Throwable t) {
+        active = false;
+        FMLLog.warning("[LittleHorizons] The quest chapter is switched off, Better Questing did not cooperate: %s", t);
+        t.printStackTrace();
+    }
+}
