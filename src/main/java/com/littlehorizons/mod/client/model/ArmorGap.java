@@ -7,6 +7,7 @@ import net.minecraft.item.ItemStack;
 import org.lwjgl.opengl.GL11;
 
 import com.littlehorizons.mod.items.ItemDiaper;
+import com.littlehorizons.mod.items.ItemOnesie;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -36,7 +37,10 @@ final class ArmorGap {
     private ArmorGap() {}
 
     static boolean chestplate(Entity entity) {
-        return entity instanceof EntityLivingBase && ((EntityLivingBase) entity).getEquipmentInSlot(3) != null;
+        if (!(entity instanceof EntityLivingBase)) return false;
+        ItemStack chest = ((EntityLivingBase) entity).getEquipmentInSlot(3);
+        // On an Armor Stand the onesie is in this slot.
+        return chest != null && !(chest.getItem() instanceof ItemOnesie);
     }
 
     /** Real leggings; the diaper itself is worn in the same slot. */

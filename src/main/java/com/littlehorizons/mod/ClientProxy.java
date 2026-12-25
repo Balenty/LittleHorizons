@@ -5,6 +5,7 @@ import net.minecraft.item.Item;
 import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraftforge.common.MinecraftForge;
 
+import com.littlehorizons.mod.blocks.BlockDiaperPail;
 import com.littlehorizons.mod.blocks.BlockPlaypenRail;
 import com.littlehorizons.mod.blocks.BlockUrinePuddle;
 import com.littlehorizons.mod.blocks.LHBlocks;
@@ -26,6 +27,7 @@ import com.littlehorizons.mod.client.render.DunnyItemRenderer;
 import com.littlehorizons.mod.client.render.RenderBabyMobile;
 import com.littlehorizons.mod.client.render.RenderChangingTable;
 import com.littlehorizons.mod.client.render.RenderCrib;
+import com.littlehorizons.mod.client.render.RenderDiaperPail;
 import com.littlehorizons.mod.client.render.RenderDiaperShelf;
 import com.littlehorizons.mod.client.render.RenderDunny;
 import com.littlehorizons.mod.client.render.RenderHighChair;
@@ -104,6 +106,8 @@ public class ClientProxy extends CommonProxy {
 
         MatDecor.renderId = RenderingRegistry.getNextAvailableRenderId();
         RenderingRegistry.registerBlockHandler(new RenderMatDecor());
+        BlockDiaperPail.renderId = RenderingRegistry.getNextAvailableRenderId();
+        RenderingRegistry.registerBlockHandler(new RenderDiaperPail());
         BlockPlaypenRail.renderId = RenderingRegistry.getNextAvailableRenderId();
         RenderingRegistry.registerBlockHandler(new RenderPlaypen());
 

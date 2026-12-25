@@ -8,9 +8,9 @@ import net.minecraft.tileentity.TileEntity;
 
 /**
  * Decoration and furniture that can stand on a Playmat or Underpad: Plushie, Toy Blocks, Nightlight, High Chair,
- * Changing Table, Crib, Playpen Rail and Playpen Gate. It shares the block with the mat, so the tile entity remembers
- * which mat lies underneath. Everything is
- * synced to the clients.
+ * Changing Table, Crib, Playpen Rail, Playpen Gate and Diaper Pail. It shares the block with the mat, so the tile
+ * entity
+ * remembers which mat lies underneath. Everything is synced to the clients.
  */
 public abstract class TileEntityMatDecor extends TileEntity {
 

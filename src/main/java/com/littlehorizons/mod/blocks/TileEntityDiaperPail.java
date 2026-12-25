@@ -6,7 +6,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
-import net.minecraft.tileentity.TileEntity;
+import net.minecraft.network.NetworkManager;
+import net.minecraft.network.Packet;
+import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 
 import com.littlehorizons.mod.items.ItemCleaningTool;
 import com.littlehorizons.mod.items.ItemDiaper;
@@ -14,7 +16,7 @@ import com.littlehorizons.mod.items.ItemDiaperBooster;
 import com.littlehorizons.mod.items.LHItems;
 
 /** 18-slot inventory for {@link BlockDiaperPail}, compatible with hoppers and GregTech item pipes. */
-public class TileEntityDiaperPail extends TileEntity implements ISidedInventory {
+public class TileEntityDiaperPail extends TileEntityMatDecor implements ISidedInventory {
 
     public static final int SLOTS = 18;
     private static final int[] ALL_SLOTS = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17 };
@@ -181,5 +183,21 @@ public class TileEntityDiaperPail extends TileEntity implements ISidedInventory 
             list.appendTag(entry);
         }
         nbt.setTag("Items", list);
+    }
+
+    /** The clients only need the mat; the contents are synced by the open window. */
+    @Override
+    public Packet getDescriptionPacket() {
+        NBTTagCompound tag = new NBTTagCompound();
+        tag.setByte("mat", (byte) (mat + 1));
+        return new S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 1, tag);
+    }
+
+    @Override
+    public void onDataPacket(NetworkManager net, S35PacketUpdateTileEntity pkt) {
+        int before = mat;
+        mat = pkt.func_148857_g()
+            .getByte("mat") - 1;
+        if (mat != before) worldObj.func_147479_m(xCoord, yCoord, zCoord);
     }
 }

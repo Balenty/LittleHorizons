@@ -3,6 +3,7 @@ package com.littlehorizons.mod.blocks;
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
@@ -90,8 +91,8 @@ public final class MatDecor {
     }
 
     /** Places the decoration into the block of a mat and keeps the mat. */
-    static boolean place(ItemVariantBlock item, Block decor, ItemStack stack, EntityPlayer player, World world, int x,
-        int y, int z, int side, float hitX, float hitY, float hitZ) {
+    static boolean place(ItemBlock item, Block decor, ItemStack stack, EntityPlayer player, World world, int x, int y,
+        int z, int side, float hitX, float hitY, float hitZ) {
         if (stack.stackSize <= 0 || !player.canPlayerEdit(x, y, z, side, stack)) return false;
         if (decor == LHBlocks.HIGH_CHAIR && !BlockHighChair.hasRoomAbove(world, x, y, z)) return false;
         AxisAlignedBB box = decor.getCollisionBoundingBoxFromPool(world, x, y, z);

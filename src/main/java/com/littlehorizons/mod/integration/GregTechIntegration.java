@@ -1834,6 +1834,8 @@ public final class GregTechIntegration {
             if (key.equals("spatial_cell")) return spatialCell2();
             if (key.equals("silicone")) return siliconePulp(1);
             if (key.equals("sodium_hydroxide")) return firstOre("dustSodiumHydroxide", 1);
+            if (key.equals("rubber_sheet")) return firstOre("plateRubber", 1);
+            if (key.equals("fertilizer")) return ItemLookup.fertilizer(1);
             if (key.equals("field_generator_luv")) return new Api().itemList("Field_Generator_LuV");
             if (key.equals("quantum_star")) return new Api().itemList("QuantumStar");
         } catch (Throwable t) {

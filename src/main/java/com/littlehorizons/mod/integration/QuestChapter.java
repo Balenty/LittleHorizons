@@ -266,15 +266,10 @@ final class QuestChapter {
         }
 
         NBTTagList rewards = new NBTTagList();
-        for (JsonElement element : json.getAsJsonArray("rewards")) {
-            NBTTagCompound item = item(element.getAsString());
-            if (item == null) continue;
-            completeDiaper(item);
-            NBTTagList list = new NBTTagList();
-            list.appendTag(item);
-            NBTTagCompound reward = reward("bq_standard:item", rewards);
-            reward.setTag("rewards", list);
-        }
+        // One reward with all items, so the quest book shows the heading "Item Reward" only once.
+        NBTTagList rewardItems = items(json.getAsJsonArray("rewards"));
+        for (int i = 0; i < rewardItems.tagCount(); i++) completeDiaper(rewardItems.getCompoundTagAt(i));
+        if (rewardItems.tagCount() > 0) reward("bq_standard:item", rewards).setTag("rewards", rewardItems);
         if (json.has("choice")) {
             reward("bq_standard:choice", rewards).setTag("choices", items(json.getAsJsonArray("choice")));
         }

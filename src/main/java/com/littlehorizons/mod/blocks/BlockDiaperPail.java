@@ -10,6 +10,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.IIcon;
+import net.minecraft.world.Explosion;
 import net.minecraft.world.World;
 
 import com.littlehorizons.mod.Chat;
@@ -32,6 +33,13 @@ import cpw.mods.fml.relauncher.SideOnly;
  */
 public class BlockDiaperPail extends BlockContainer {
 
+    /** Set by the client proxy. */
+    public static int renderId = -1;
+
+    /** Free space around the pail, and its height. */
+    public static final float EDGE = 0.1875F;
+    public static final float HEIGHT = 0.875F;
+
     @SideOnly(Side.CLIENT)
     private IIcon topIcon;
     @SideOnly(Side.CLIENT)
@@ -43,13 +51,34 @@ public class BlockDiaperPail extends BlockContainer {
         setHardness(1.5F);
         setResistance(6.0F);
         setStepSound(soundTypeMetal);
-        setBlockBounds(0.1875F, 0.0F, 0.1875F, 0.8125F, 0.875F, 0.8125F);
+        setBlockBounds(EDGE, 0.0F, EDGE, 1.0F - EDGE, HEIGHT, 1.0F - EDGE);
         setCreativeTab(ItemDiaper.TAB);
     }
 
     @Override
     public TileEntity createNewTileEntity(World world, int meta) {
         return new TileEntityDiaperPail();
+    }
+
+    @Override
+    public int getRenderType() {
+        return renderId;
+    }
+
+    /** The Playmat or Underpad underneath stays. */
+    @Override
+    public boolean removedByPlayer(World world, EntityPlayer player, int x, int y, int z, boolean willHarvest) {
+        int mat = MatDecor.matAt(world, x, y, z);
+        boolean removed = super.removedByPlayer(world, player, x, y, z, willHarvest);
+        MatDecor.restore(world, x, y, z, mat);
+        return removed;
+    }
+
+    @Override
+    public void onBlockExploded(World world, int x, int y, int z, Explosion explosion) {
+        int mat = MatDecor.matAt(world, x, y, z);
+        super.onBlockExploded(world, x, y, z, explosion);
+        MatDecor.restore(world, x, y, z, mat);
     }
 
     @Override

@@ -45,11 +45,60 @@ public final class ModelOnesie {
     private static final int PLAIN = 4;
 
     private static ResourceLocation[] textures;
+    /** Carries the pose of an Armor Stand, with the arms of a player. */
+    private static ModelBiped mannequin;
+    private static ModelBiped neutral;
 
     private ModelOnesie() {}
 
     /** Called inside the player's model matrix, after the pose of {@code pose} was set. */
     public static void render(EntityPlayer player, ModelBiped pose, int design) {
+        ItemStack diaper = Undergarment.worn(player) != null ? player.getCurrentArmor(1) : null;
+        draw(
+            pose,
+            design,
+            diaper,
+            ModelDiaper.buckets(diaper, player),
+            ArmorGap.chestplate(player),
+            ArmorGap.leggings(player));
+    }
+
+    /**
+     * On an Armor Stand, over the diaper or leggings in its legs slot.
+     *
+     * @param stand model of the stand inside its matrix, or null for the plain standing pose. Only its pose is used:
+     *              the
+     *              arms of a stand are thinner than those of a player and usually hidden.
+     */
+    public static void renderOnStand(int design, ItemStack legs, ModelBiped stand) {
+        if (mannequin == null) {
+            mannequin = new ModelBiped();
+            neutral = new ModelBiped();
+            neutral.isChild = false; // true by default
+        }
+        ModelBiped from = stand != null ? stand : neutral;
+        copyPose(from.bipedBody, mannequin.bipedBody);
+        copyPose(from.bipedRightArm, mannequin.bipedRightArm);
+        copyPose(from.bipedLeftArm, mannequin.bipedLeftArm);
+        ItemStack diaper = Undergarment.of(legs) != null ? legs : null;
+        GL11.glPushMatrix();
+        if (from.isChild) { // small stand, same as in ModelBiped
+            GL11.glScalef(0.5F, 0.5F, 0.5F);
+            GL11.glTranslatef(0F, 24F * S, 0F);
+        }
+        draw(mannequin, design, diaper, ModelDiaper.buckets(diaper, null), false, legs != null && diaper == null);
+        GL11.glPopMatrix();
+    }
+
+    private static void copyPose(ModelRenderer from, ModelRenderer to) {
+        to.setRotationPoint(from.rotationPointX, from.rotationPointY, from.rotationPointZ);
+        to.rotateAngleX = from.rotateAngleX;
+        to.rotateAngleY = from.rotateAngleY;
+        to.rotateAngleZ = from.rotateAngleZ;
+    }
+
+    private static void draw(ModelBiped pose, int design, ItemStack diaper, int[] buckets, boolean chestplate,
+        boolean leggings) {
         if (textures == null) {
             textures = new ResourceLocation[OnesieDesign.count()];
             for (int i = 0; i < textures.length; i++) {
@@ -69,7 +118,7 @@ public final class ModelOnesie {
         pose.bipedBody.postRender(S);
         float t = TORSO_INFLATE;
         box(-4 - t, 0 - t, -2 - t, 4 + t, 12, 2 + t, SIDE, 0, false, false);
-        drawDiaperPart(player);
+        drawDiaperPart(diaper, buckets, chestplate, leggings);
         GL11.glPopMatrix();
 
         drawSleeve(pose.bipedRightArm, true);
@@ -78,13 +127,9 @@ public final class ModelOnesie {
         if (cull) GL11.glEnable(GL11.GL_CULL_FACE);
     }
 
-    private static void drawDiaperPart(EntityPlayer player) {
-        ItemStack diaper = Undergarment.worn(player) != null ? player.getCurrentArmor(1) : null;
-        int[] buckets = ModelDiaper.buckets(diaper, player);
+    private static void drawDiaperPart(ItemStack diaper, int[] buckets, boolean chestplate, boolean leggings) {
         // Without a diaper the cloth lies close to the body.
         float inflate = diaper != null ? DIAPER_INFLATE : 0.05F;
-        boolean chestplate = ArmorGap.chestplate(player);
-        boolean leggings = ArmorGap.leggings(player);
         for (CubeDef c : DiaperCubes.CUBES) {
             if ("tapes".equals(c.name) && c.z == -2.7F) continue; // the small tape tabs lie flat below the cloth
             float i = c.inflate + inflate - (c.name.contains("bottom") ? 0.02F : 0F);

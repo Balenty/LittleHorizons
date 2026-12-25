@@ -84,9 +84,17 @@ public class ItemOnesie extends Item implements IBauble, IBaubleExpanded {
             Chat.warn(player, "message.littlehorizons.pacifier.nobaubles");
             return stack;
         }
-        if (BaublesIntegration.getWornOnesieMeta(player) >= 0) {
+        int worn = BaublesIntegration.getWornOnesieMeta(player);
+        if (worn >= 0 && worn == stack.getItemDamage()) {
             Chat.warn(player, "message.littlehorizons.onesie.already");
             return stack;
+        }
+        if (worn >= 0) {
+            ItemStack old = BaublesIntegration.swapOnesie(player, stack);
+            if (old == null) return stack;
+            world.playSoundAtEntity(player, "step.cloth", 0.7F, 1.2F);
+            Chat.flavor(player, "message.littlehorizons.onesie.equip");
+            return old;
         }
         if (BaublesIntegration.tryEquipPacifier(player, stack)) {
             world.playSoundAtEntity(player, "step.cloth", 0.7F, 1.2F);
@@ -105,6 +113,9 @@ public class ItemOnesie extends Item implements IBauble, IBaubleExpanded {
         tooltip.add(BaublesIntegration.slotTooltip("body", "charm"));
         tooltip.add(StatCollector.translateToLocal("tooltip.littlehorizons.onesie.1"));
         tooltip.add(StatCollector.translateToLocal("tooltip.littlehorizons.onesie.2"));
+        if (Loader.isModLoaded("etfuturum") || Loader.isModLoaded("BiblioCraft")) {
+            tooltip.add(StatCollector.translateToLocal("tooltip.littlehorizons.onesie.3"));
+        }
     }
 
     // ---- IBauble / IBaubleExpanded ---------------------------------------------------------------------------

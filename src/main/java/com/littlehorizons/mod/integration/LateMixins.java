@@ -29,6 +29,14 @@ public class LateMixins implements ILateMixinLoader {
             if (FMLLaunchHandler.side()
                 .isClient()) mixins.add("MixinItemFluidDisplay");
         }
+        if (loadedMods.contains("Baubles")) mixins.add("MixinSlotBauble");
+        if (loadedMods.contains("etfuturum")) mixins.add("MixinEntityArmourStand");
+        if (loadedMods.contains("BiblioCraft")) {
+            mixins.add("MixinBlockArmorStand");
+            mixins.add("MixinSlotArmorCuirass");
+            if (FMLLaunchHandler.side()
+                .isClient()) mixins.add("MixinTileEntityArmorStandRenderer");
+        }
         if (loadedMods.contains("betterquesting")) {
             mixins.add("MixinItemComparison");
             if (FMLLaunchHandler.side()

@@ -51,7 +51,7 @@ public final class LHBlocks {
         GameRegistry.registerBlock(UNDERPAD, ItemUnderpad.class, "underpad");
 
         DIAPER_PAIL = new BlockDiaperPail();
-        GameRegistry.registerBlock(DIAPER_PAIL, "diaper_pail");
+        GameRegistry.registerBlock(DIAPER_PAIL, ItemDiaperPail.class, "diaper_pail");
         GameRegistry.registerTileEntity(TileEntityDiaperPail.class, LittleHorizonsMod.MODID + ":diaper_pail");
 
         BABY_MOBILE = new BlockBabyMobile();
@@ -163,6 +163,15 @@ public final class LHBlocks {
 
         public ItemPlaypen(Block b) {
             super(b, BlockCrib.VARIANTS, "crib.littlehorizons.");
+        }
+
+        @Override
+        @SideOnly(Side.CLIENT)
+        @SuppressWarnings({ "unchecked", "rawtypes" })
+        public void addInformation(ItemStack stack, EntityPlayer player, List tooltip, boolean advanced) {
+            if (field_150939_a != PLAYPEN_RAIL) return;
+            tooltip.add(StatCollector.translateToLocal("tooltip.littlehorizons.playpen_rail.1"));
+            tooltip.add(StatCollector.translateToLocal("tooltip.littlehorizons.playpen_rail.2"));
         }
     }
 }

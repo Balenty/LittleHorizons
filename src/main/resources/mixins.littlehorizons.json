@@ -6,6 +6,8 @@
   "target": "@env(DEFAULT)",
   "compatibilityLevel": "JAVA_8",
   "mixins": [
+    "MixinBlockFence",
+    "MixinBlockWall",
     "MixinEnchantmentHelper",
     "MixinFurnaceRecipes",
     "MixinPathFinder",
@@ -13,6 +15,7 @@
   ],
   "client": [
     "MixinForgeHooksClient",
-    "MixinPlayerControllerMP"
+    "MixinPlayerControllerMP",
+    "MixinRenderBiped"
   ]
 }

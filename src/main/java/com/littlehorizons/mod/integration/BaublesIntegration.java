@@ -191,6 +191,20 @@ public final class BaublesIntegration {
         return -1;
     }
 
+    /** Puts on {@code onesie} in place of the worn one and returns the latter, or null if none is worn. */
+    public static ItemStack swapOnesie(EntityPlayer player, ItemStack onesie) {
+        IInventory inv = getBaubles(player);
+        if (inv == null) return null;
+        for (int i = 0; i < inv.getSizeInventory(); i++) {
+            ItemStack worn = inv.getStackInSlot(i);
+            if (worn == null || !(worn.getItem() instanceof ItemOnesie)) continue;
+            inv.setInventorySlotContents(i, onesie.copy());
+            inv.markDirty();
+            return worn;
+        }
+        return null;
+    }
+
     /** Tries to equip {@code stack} into the first empty compatible Baubles slot. Returns true on success. */
     public static boolean tryEquipPacifier(EntityPlayer player, ItemStack stack) {
         IInventory inv = getBaubles(player);
