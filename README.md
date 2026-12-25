@@ -6,6 +6,10 @@ LittleHorizons is an ABDL-themed mod for **GT New Horizons 2.9.2** (Minecraft 1.
 own, and GregTech has the answer: better chemistry, better polymers, better diapers. Along the way you build a nursery,
 take care of your friends and maybe even make it to the toilet in time.
 
+<img width="700" alt="Nursery with a wall of labeled Diaper Shelves" src="https://github.com/user-attachments/assets/849fd465-6715-4480-a492-787c122ab260" />
+
+*Everything in its place: a nursery with labeled Diaper Shelves, Baby Mobiles and Nightlights.*
+
 > **Disclaimer**
 > 1. This mod was created with the help of AI coding tools.
 > 2. This mod is based on a backport of [CrinkleMod](https://github.com/crinkle-ninja/crinklemod) by Galen and Vahn.
@@ -75,6 +79,9 @@ take care of your friends and maybe even make it to the toilet in time.
 - Let hoppers and pipes empty your Diaper Pail and automate the rest.
 
 ### Your own nursery
+<img width="700" alt="Two Cribs, a High Chair and a playpen with a Plushie" src="https://github.com/user-attachments/assets/d662b8d8-7bdc-4b38-a236-4ceee7a6a6e7" />
+
+*Cribs, High Chair and Plushies on colorful Playmats, with Playpen Rails around them.*
 
 - **Changing Table:** changing here gives you Regeneration and Haste.
 - **Diaper Shelf:** shows what is inside and supplies powder, cream and wipes to a Changing Table nearby.
@@ -85,6 +92,11 @@ take care of your friends and maybe even make it to the toilet in time.
 - **Play area:** nine Playmats in a 3x3 square keep your control from dropping. With a Toy Block and a Plushie on them,
   it even recovers. Rails and a gate turn it into a playpen.
 - **Nightlights:** Moon, Star, Cloud or Heart, bright enough to keep monsters away from your bed.
+- **Mix and match:** most of the furniture stands directly on Playmats and Underpads. Playpen Rails connect like fences,
+  and a Wrench connects or disconnects single sides.
+<img width="700" alt="Player sitting in a High Chair with a Baby Bottle and a Baby Bowl" src="https://github.com/user-attachments/assets/95c7b1d4-d75b-4c09-854c-78819a8280b0" />
+
+*Dinner is served: Baby Bottle and Baby Bowl on the tray of the High Chair.*
 
 ### Care and comfort
 
@@ -96,9 +108,16 @@ take care of your friends and maybe even make it to the toilet in time.
 - **Pacifiers** in 16 colors shorten the freeze after an accident and slow down rash.
 - **Plastic Pants** stop leaks.
 - **Onesies** with 18 printable designs keep a full diaper from slowing you down as much, and they visibly grow with it.
+  Show off your collection on an Armor Stand.
 - **Ride-On Car** in 16 colors. Yes, it has a horn.
+<img width="700" alt="Diapers and onesies on Armor Stands, Ride-On Cars in front" src="https://github.com/user-attachments/assets/c5c0551e-b440-4059-b32b-e4514e0d7981" />
+
+*Diapers and onesies on display, with Ride-On Cars ready to go.*
 
 ### Better together
+<img width="700" alt="Player with a onesie and a Pacifier lying on a Changing Table" src="https://github.com/user-attachments/assets/745e1e14-207e-45ac-85da-96523eb5dda2" />
+
+*Time for a change: lie down on the Changing Table and let a friend do the work.*
 
 - Change a friend on the Changing Table: the bonus lasts four times as long, and both of you get it.
 - Feed a friend in the High Chair and the effect lasts five times as long, again for both.
