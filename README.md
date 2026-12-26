@@ -18,7 +18,7 @@ take care of your friends and maybe even make it to the toilet in time.
 > The theme is meant for adults (18+).
 
 **Contents:** [Why try it?](#why-try-it) · [Features](#features) · [Installation](#installation) ·
-[First steps](#first-steps) · [Commands](#commands-and-server-options) · [Building](#building) · [License](#license)
+[First steps](#first-steps) · [Guide](#guide) · [Commands](#commands-and-server-options) · [Building](#building) · [License](#license)
 
 ## Why try it?
 
@@ -150,6 +150,15 @@ take care of your friends and maybe even make it to the toilet in time.
 2. Open the quest book, find the chapter **Little Horizons** and claim your free Pull-Up.
 3. Put it into your leggings slot and keep an eye on the HUD.
 4. Make at least three Cloth Diapers: one to wear, one to wash and one to dry.
+
+## Guide
+
+The full guide covers the items, recipes, machines, quests and config options in detail:
+
+- [English guide](docs/LittleHorizons-Guide-EN.html)
+- [German guide](docs/LittleHorizons-Guide.html) (Deutsch)
+
+GitHub shows HTML files as source code. Download the file and open it in your browser to read it.
 
 ## Commands and server options
 

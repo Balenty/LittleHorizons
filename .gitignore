@@ -65,9 +65,8 @@ Thumbs.db
 desktop.ini
 
 # LittleHorizons: never publish #
-## Guides and their password (private) ##
+## Password-protected copy of the guides (private; the guides themselves are in docs/) ##
 /guide-password.txt
-/LittleHorizons-Guide*.html
 /guide-web/
 /scripts/EncryptGuides.java
 ## Internal notes ##
