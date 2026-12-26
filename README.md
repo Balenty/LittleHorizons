@@ -85,6 +85,10 @@ take care of your friends and maybe even make it to the toilet in time.
 
 - **Changing Table:** changing here gives you Regeneration and Haste.
 - **Diaper Shelf:** shows what is inside and supplies powder, cream and wipes to a Changing Table nearby.
+- **Diaper Packs:** 16 clean diapers in one stackable item. A Diaper Shelf unpacks them by itself, also from a Hopper or
+  an AE2 Export Bus.
+- **Diaper Factory:** a GregTech multiblock from HV on. It turns pulp, sheets, Glue and SAP into finished Diaper Packs,
+  white or with a design.
 - **Diaper Pail:** catches used diapers from a Changing Table nearby by itself.
 - **Crib:** a bed with rails in four styles. Hang a **Baby Mobile** above it and wake up with Absorption.
 - **Plushies:** cuddle a Teddy, Wolf, Husky, Tiger or Cat. Sleep in a Crib next to one and wake up with its bonus.
@@ -109,6 +113,7 @@ take care of your friends and maybe even make it to the toilet in time.
 - **Plastic Pants** stop leaks.
 - **Onesies** with 18 printable designs keep a full diaper from slowing you down as much, and they visibly grow with it.
   Show off your collection on an Armor Stand.
+- **Mittens, Booties, Grippy Socks and Bonnets** in matching designs, each with a small effect of its own.
 - **Ride-On Car** in 16 colors. Yes, it has a horn.
 <img width="700" alt="Diapers and onesies on Armor Stands, Ride-On Cars in front" src="https://github.com/user-attachments/assets/c5c0551e-b440-4059-b32b-e4514e0d7981" />
 

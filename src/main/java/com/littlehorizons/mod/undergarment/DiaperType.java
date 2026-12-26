@@ -1,6 +1,9 @@
 package com.littlehorizons.mod.undergarment;
 
+import net.minecraft.item.Item;
+
 import com.littlehorizons.mod.LHConfig;
+import com.littlehorizons.mod.items.LHItems;
 
 /**
  * Diaper variant stored in canonical NBT ({@code type} = {@code "pull_up" | "cloth" | "plastic" | "sap" | "night" |
@@ -66,10 +69,17 @@ public enum DiaperType {
 
     /** How much of the type color ends up in the icon: 0 = none, 1 = fully colored. Kept low on purpose. */
     private static final float TINT_STRENGTH = 0.14F;
+    /** The same for the label of the Diaper Pack, which may be colorful. */
+    private static final float PACK_STRENGTH = 0.6F;
 
     /** Soft color (RGB) the icon and the HUD diaper are multiplied with. */
     public int tint() {
-        return softened(color());
+        return softened(color(), TINT_STRENGTH);
+    }
+
+    /** Color (RGB) the label of a Diaper Pack is multiplied with. */
+    public int packColor() {
+        return softened(color(), PACK_STRENGTH);
     }
 
     /**
@@ -99,12 +109,12 @@ public enum DiaperType {
         }
     }
 
-    /** White blended with {@link #TINT_STRENGTH} of the color. */
-    private static int softened(int rgb) {
+    /** White blended with {@code strength} (0 to 1) of the color. */
+    private static int softened(int rgb, float strength) {
         int out = 0;
         for (int shift = 16; shift >= 0; shift -= 8) {
             int channel = rgb >> shift & 0xFF;
-            out |= Math.round(255 - (255 - channel) * TINT_STRENGTH) << shift;
+            out |= Math.round(255 - (255 - channel) * strength) << shift;
         }
         return out;
     }
@@ -168,6 +178,14 @@ public enum DiaperType {
         if (isNight()) return materialFactor() * LHConfig.centrifugeNightSheets;
         if (isNano()) return materialFactor() * LHConfig.centrifugeNanoSheets;
         return materialFactor() * LHConfig.centrifugePlasticSheets;
+    }
+
+    /** The SAP this type is made with, or null if it needs none. */
+    public Item polymer() {
+        if (isSap()) return LHItems.SAP_POWDER;
+        if (isNight()) return LHItems.SURFACE_CROSSLINKED_SAP;
+        if (isNano()) return LHItems.GRAPHENE_SAP;
+        return null;
     }
 
     /** EU/t of the Assembler recipe that makes the double variant (the tier of this diaper). */

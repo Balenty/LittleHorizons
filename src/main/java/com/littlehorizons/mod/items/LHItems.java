@@ -14,6 +14,7 @@ import cpw.mods.fml.common.registry.GameRegistry;
 public final class LHItems {
 
     public static ItemDiaper DIAPER;
+    public static ItemDiaperPack DIAPER_PACK;
     public static ItemMotive MOTIVE_CLOTH;
     public static ItemMotive MOTIVE_PLASTIC;
     public static Item BABY_POWDER;
@@ -44,6 +45,10 @@ public final class LHItems {
     public static ItemLockablePants LOCKABLE_PANTS;
     public static ItemToddlerLeash TODDLER_LEASH;
     public static ItemOnesie ONESIE;
+    public static ItemBabyWear MITTENS;
+    public static ItemBabyWear BONNET;
+    public static ItemFootwear BOOTIES;
+    public static ItemFootwear GRIPPY_SOCKS;
     public static ItemRideOnCar RIDE_ON_CAR;
     public static Item PACIFIER_FORM;
     public static Item PACIFIER_CAST;
@@ -59,6 +64,8 @@ public final class LHItems {
     public static void init() {
         DIAPER = new ItemDiaper(material());
         GameRegistry.registerItem(DIAPER, "diaper");
+        DIAPER_PACK = new ItemDiaperPack();
+        GameRegistry.registerItem(DIAPER_PACK, "diaper_pack");
         MOTIVE_CLOTH = new ItemMotive(false);
         MOTIVE_PLASTIC = new ItemMotive(true);
         for (ItemMotive motive : new ItemMotive[] { MOTIVE_CLOTH, MOTIVE_PLASTIC }) {
@@ -138,6 +145,24 @@ public final class LHItems {
         GameRegistry.registerItem(PACIFIER_CAST, "pacifier_cast");
         ONESIE = new ItemOnesie();
         GameRegistry.registerItem(ONESIE, "onesie");
+        // Slot types of Baubles Expanded as text: the class is missing without Baubles.
+        MITTENS = new ItemBabyWear("mittens", "gauntlet");
+        GameRegistry.registerItem(MITTENS, "mittens");
+        BONNET = new ItemBabyWear("bonnet", "head");
+        GameRegistry.registerItem(BONNET, "bonnet");
+        BOOTIES = footwear("booties", LHConfig.bootiesArmorPoints);
+        GRIPPY_SOCKS = footwear("grippy_socks", LHConfig.grippySocksArmorPoints);
+    }
+
+    private static ItemFootwear footwear(String key, int armorPoints) {
+        ArmorMaterial material = EnumHelper.addArmorMaterial(
+            "LH_" + key.toUpperCase(java.util.Locale.ROOT),
+            60,
+            new int[] { 0, 0, 0, armorPoints },
+            15);
+        ItemFootwear item = new ItemFootwear(key, material);
+        GameRegistry.registerItem(item, key);
+        return item;
     }
 
     private static ItemDiaperBooster booster(BoosterType type) {

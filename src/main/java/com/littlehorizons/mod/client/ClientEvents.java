@@ -15,9 +15,11 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
 import com.littlehorizons.mod.client.gui.GuiMetabolism;
+import com.littlehorizons.mod.client.model.ModelClothes;
 import com.littlehorizons.mod.client.model.ModelOnesie;
 import com.littlehorizons.mod.client.render.LeashRenderer;
 import com.littlehorizons.mod.integration.BaublesIntegration;
+import com.littlehorizons.mod.items.LHItems;
 import com.littlehorizons.mod.network.LeashClient;
 import com.littlehorizons.mod.network.LyingClient;
 import com.littlehorizons.mod.network.MessageLeashPull;
@@ -225,6 +227,22 @@ public class ClientEvents {
         if (player == null || player.isInvisible()) return;
         int design = BaublesIntegration.getWornOnesieMeta(player);
         if (design >= 0) ModelOnesie.render(player, event.renderer.modelBipedMain, design);
+    }
+
+    /**
+     * Draws worn Mittens and Bonnet. A visible helmet covers the Bonnet. Cosmetic Armor Reworked puts what it shows
+     * into
+     * the armor slots while the player is drawn, so a helmet that it hides does not count here.
+     */
+    @SubscribeEvent
+    public void onRenderBabyWear(RenderPlayerEvent.Specials.Post event) {
+        EntityPlayer player = event.entityPlayer;
+        if (player == null || player.isInvisible()) return;
+        int mittens = BaublesIntegration.getWornMeta(player, LHItems.MITTENS);
+        if (mittens >= 0) ModelClothes.renderMittens(event.renderer.modelBipedMain, mittens);
+        if (player.getCurrentArmor(3) != null) return;
+        int bonnet = BaublesIntegration.getWornMeta(player, LHItems.BONNET);
+        if (bonnet >= 0) ModelClothes.renderBonnet(event.renderer.modelBipedMain, bonnet);
     }
 
     /** Renders a small 3D pacifier on the player's mouth while a Pacifier is equipped in a Baubles slot. */

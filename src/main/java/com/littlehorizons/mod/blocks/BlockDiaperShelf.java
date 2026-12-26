@@ -26,6 +26,7 @@ import net.minecraft.world.World;
 import com.littlehorizons.mod.Chat;
 import com.littlehorizons.mod.LittleHorizonsMod;
 import com.littlehorizons.mod.items.ItemDiaper;
+import com.littlehorizons.mod.items.ItemDiaperPack;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
@@ -227,7 +228,11 @@ public class BlockDiaperShelf extends BlockContainer {
                 world.playSoundEffect(x + 0.5, y + 0.5, z + 0.5, "random.pop", 0.5F, 1.2F);
                 Chat.flavor(player, "message.littlehorizons.shelf.stored", moved, name);
             } else {
-                Chat.warn(player, "message.littlehorizons.shelf.full");
+                if (held.getItem() instanceof ItemDiaperPack) {
+                    Chat.warn(player, "message.littlehorizons.shelf.pack_full", ItemDiaperPack.getLeft(held));
+                } else {
+                    Chat.warn(player, "message.littlehorizons.shelf.full");
+                }
             }
             return true;
         }

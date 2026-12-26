@@ -128,6 +128,18 @@ public class ItemDiaper extends ItemArmor implements ISpecialArmor {
         if (!world.isRemote && stack != null) {
             Undergarment u = Undergarment.of(stack);
             if (u != null) u.ensureCanonical();
+            if (stack.stackSize > 1 && entity instanceof EntityPlayer) spread(stack, (EntityPlayer) entity);
+        }
+    }
+
+    /**
+     * The Unpackager puts all diapers of a pack into its output slot as one stack, which a player can take out. Such a
+     * stack is spread over the free inventory slots, because diapers are not made to be used from a stack.
+     */
+    private static void spread(ItemStack stack, EntityPlayer player) {
+        ItemStack[] inventory = player.inventory.mainInventory;
+        for (int i = 0; i < inventory.length && stack.stackSize > 1; i++) {
+            if (inventory[i] == null) inventory[i] = stack.splitStack(1);
         }
     }
 

@@ -12,11 +12,15 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.MathHelper;
 
 import com.littlehorizons.mod.Chat;
 import com.littlehorizons.mod.LHConfig;
 import com.littlehorizons.mod.LHSounds;
+import com.littlehorizons.mod.blocks.MatDecor;
 import com.littlehorizons.mod.integration.BaublesIntegration;
+import com.littlehorizons.mod.items.ItemFootwear;
+import com.littlehorizons.mod.items.LHItems;
 import com.littlehorizons.mod.network.MessageState;
 import com.littlehorizons.mod.network.NetworkHandler;
 import com.littlehorizons.mod.progress.LHAchievement;
@@ -38,7 +42,9 @@ public final class DiaperEffects {
     private static final UUID LYING_ID = UUID.fromString("6da45e2a-d7c2-4bc2-a4f7-633e4327acbd");
     private static final UUID PANTS_ID = UUID.fromString("62913578-4cf3-4c2c-a21d-f5f6fe21b08e");
     private static final UUID DOUBLE_ID = UUID.fromString("0c3e9d1a-4f55-4d0c-9a53-3b7d6a1e2f84");
+    private static final UUID BOOTIES_ID = UUID.fromString("c4d1f6a2-6f0b-4d0e-9b0a-2b7f5e8c1d93");
     private static final UUID SLOW_ID = UUID.fromString("b505eb3f-5f5d-4c92-b602-a1e0bb013f26");
+    private static final double BOOTIES_SPEED = 0.10D;
     private static final String TAG_ROOT_UNTIL = "littlehorizons.rootUntil";
     private static final String TAG_PANTS_UNTIL = "littlehorizons.pantsUntil";
     private static final String TAG_RASH_COUNTDOWN = "littlehorizons.rashCountdown";
@@ -195,6 +201,28 @@ public final class DiaperEffects {
         }
     }
 
+    // ---- Booties ---------------------------------------------------------------------------------------------
+
+    /**
+     * Server side, every tick: a bit faster on Playmats. In the air the last state stays, so jumping changes nothing.
+     */
+    public static void updateBooties(EntityPlayer player) {
+        if (!ItemFootwear.isWearing(player, LHItems.BOOTIES)) {
+            removeSpeedModifier(player, BOOTIES_ID);
+            return;
+        }
+        if (!player.onGround) return;
+        int x = MathHelper.floor_double(player.posX);
+        int y = MathHelper.floor_double(player.boundingBox.minY + 0.01D);
+        int z = MathHelper.floor_double(player.posZ);
+        // One block lower: standing on Toy Blocks or other things on the mat
+        if (MatDecor.isMat(player.worldObj, x, y, z) || MatDecor.isMat(player.worldObj, x, y - 1, z)) {
+            setSpeedModifier(player, BOOTIES_ID, "littlehorizons.booties", BOOTIES_SPEED);
+        } else {
+            removeSpeedModifier(player, BOOTIES_ID);
+        }
+    }
+
     // ---- diaper rash and baby powder -------------------------------------------------------------------------
 
     /**
@@ -239,8 +267,10 @@ public final class DiaperEffects {
     private static int nextRashInterval(EntityPlayer player) {
         int lo = Math.max(1, LHConfig.rashMinSeconds);
         int hi = Math.max(lo, LHConfig.rashMaxSeconds);
-        return lo + player.getRNG()
+        int seconds = lo + player.getRNG()
             .nextInt(hi - lo + 1);
+        // No scratching with Mittens on: half as long again until the next sting
+        return BaublesIntegration.getWornMeta(player, LHItems.MITTENS) >= 0 ? seconds * 3 / 2 : seconds;
     }
 
     /** Server side: uses up baby powder. Returns false (and nothing happens) if no diaper is worn. */

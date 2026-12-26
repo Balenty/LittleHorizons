@@ -12,6 +12,8 @@ import com.littlehorizons.mod.Chat;
 import com.littlehorizons.mod.blocks.BlockPlushie;
 import com.littlehorizons.mod.blocks.LHBlocks;
 import com.littlehorizons.mod.blocks.TileEntityPlushie;
+import com.littlehorizons.mod.integration.BaublesIntegration;
+import com.littlehorizons.mod.items.LHItems;
 import com.littlehorizons.mod.progress.Progress;
 
 /**
@@ -60,14 +62,16 @@ public final class PlushieBonus {
         int variant = find(player, crib);
         if (variant < 0) return;
         Potion potion = potion(variant);
-        player.addPotionEffect(new PotionEffect(potion.id, minutes(variant) * 60 * 20, 0));
+        // Half as long again with a Bonnet; counted in half minutes
+        int halves = minutes(variant) * (BaublesIntegration.getWornMeta(player, LHItems.BONNET) >= 0 ? 3 : 2);
+        player.addPotionEffect(new PotionEffect(potion.id, halves * 30 * 20, 0));
         player.worldObj.playSoundAtEntity(player, "step.cloth", 0.7F, 1.35F);
         Chat.flavor(
             player,
             "message.littlehorizons.plushie.sleep",
             new ChatComponentTranslation("plushie.littlehorizons." + BlockPlushie.VARIANTS[variant]),
             new ChatComponentTranslation(potion.getName()),
-            minutes(variant));
+            halves / 2 + (halves % 2 == 0 ? "" : ".5"));
         Progress.plushieBonus(player, variant);
     }
 

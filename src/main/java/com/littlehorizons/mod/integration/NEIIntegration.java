@@ -18,8 +18,10 @@ import com.littlehorizons.mod.blocks.BlockToyBlocks;
 import com.littlehorizons.mod.blocks.LHBlocks;
 import com.littlehorizons.mod.items.BabyFoodSort;
 import com.littlehorizons.mod.items.BottleFill;
+import com.littlehorizons.mod.items.ClothesDesign;
 import com.littlehorizons.mod.items.ItemBabyBottle;
 import com.littlehorizons.mod.items.ItemBabyBowl;
+import com.littlehorizons.mod.items.ItemDiaperPack;
 import com.littlehorizons.mod.items.ItemPacifier;
 import com.littlehorizons.mod.items.LHItems;
 import com.littlehorizons.mod.items.OnesieDesign;
@@ -50,6 +52,13 @@ public final class NEIIntegration {
             for (DiaperType type : DiaperType.values()) {
                 add(addGroup, "group.littlehorizons.diaper_" + type.key, diaperStacks(type));
             }
+            List<ItemStack> packs = new ArrayList<ItemStack>();
+            for (DiaperType type : DiaperType.values()) {
+                for (DiaperDesign design : DiaperDesign.all()) {
+                    packs.add(ItemDiaperPack.create(type, design));
+                }
+            }
+            add(addGroup, "group.littlehorizons.diaper_pack", packs);
 
             // Old items that can no longer be made.
             Method hideItem = api.getMethod("hideItem", ItemStack.class);
@@ -82,7 +91,11 @@ public final class NEIIntegration {
             addBlock(addGroup, "group.littlehorizons.playpen_rail", LHBlocks.PLAYPEN_RAIL, BlockCrib.VARIANTS.length);
             addBlock(addGroup, "group.littlehorizons.playpen_gate", LHBlocks.PLAYPEN_GATE, BlockCrib.VARIANTS.length);
             add(addGroup, "group.littlehorizons.onesie", range(LHItems.ONESIE, OnesieDesign.count()));
-            FMLLog.info("[LittleHorizons] Registered 28 NEI collapsible item groups.");
+            add(addGroup, "group.littlehorizons.mittens", range(LHItems.MITTENS, ClothesDesign.COUNT));
+            add(addGroup, "group.littlehorizons.booties", range(LHItems.BOOTIES, ClothesDesign.COUNT));
+            add(addGroup, "group.littlehorizons.grippy_socks", range(LHItems.GRIPPY_SOCKS, ClothesDesign.COUNT));
+            add(addGroup, "group.littlehorizons.bonnet", range(LHItems.BONNET, ClothesDesign.COUNT));
+            FMLLog.info("[LittleHorizons] Registered 32 NEI collapsible item groups.");
         } catch (Throwable t) {
             FMLLog.warning("[LittleHorizons] Could not register NEI collapsible item groups: %s", t);
         }

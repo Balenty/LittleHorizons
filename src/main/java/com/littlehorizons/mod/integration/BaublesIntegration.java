@@ -6,13 +6,14 @@ import java.util.Set;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 
 import com.littlehorizons.mod.items.ItemLockablePants;
-import com.littlehorizons.mod.items.ItemOnesie;
 import com.littlehorizons.mod.items.ItemPacifier;
+import com.littlehorizons.mod.items.LHItems;
 
 import cpw.mods.fml.common.FMLLog;
 import cpw.mods.fml.common.Loader;
@@ -179,26 +180,31 @@ public final class BaublesIntegration {
         return -1;
     }
 
-    /** Design of the worn {@link ItemOnesie}, or -1 if none is worn. */
+    /** Design of the worn onesie, or -1 if none is worn. */
     public static int getWornOnesieMeta(EntityPlayer player) {
+        return getWornMeta(player, LHItems.ONESIE);
+    }
+
+    /** Damage value (design) of the worn {@code item}, or -1 if none is worn. Works on both sides. */
+    public static int getWornMeta(EntityPlayer player, Item item) {
         IInventory inv = getBaubles(player);
         if (inv == null) return -1;
         int size = inv.getSizeInventory();
         for (int i = 0; i < size; i++) {
             ItemStack s = inv.getStackInSlot(i);
-            if (s != null && s.getItem() instanceof ItemOnesie) return s.getItemDamage();
+            if (s != null && s.getItem() == item) return s.getItemDamage();
         }
         return -1;
     }
 
-    /** Puts on {@code onesie} in place of the worn one and returns the latter, or null if none is worn. */
-    public static ItemStack swapOnesie(EntityPlayer player, ItemStack onesie) {
+    /** Puts on {@code stack} in place of the worn item of the same kind and returns that, or null if none is worn. */
+    public static ItemStack swapWorn(EntityPlayer player, ItemStack stack) {
         IInventory inv = getBaubles(player);
         if (inv == null) return null;
         for (int i = 0; i < inv.getSizeInventory(); i++) {
             ItemStack worn = inv.getStackInSlot(i);
-            if (worn == null || !(worn.getItem() instanceof ItemOnesie)) continue;
-            inv.setInventorySlotContents(i, onesie.copy());
+            if (worn == null || worn.getItem() != stack.getItem()) continue;
+            inv.setInventorySlotContents(i, stack.copy());
             inv.markDirty();
             return worn;
         }

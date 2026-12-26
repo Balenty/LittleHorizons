@@ -16,6 +16,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.littlehorizons.mod.LHConfig;
 import com.littlehorizons.mod.items.ItemDiaper;
+import com.littlehorizons.mod.items.ItemDiaperPack;
 import com.littlehorizons.mod.items.ItemMotive;
 import com.littlehorizons.mod.items.LHItems;
 import com.littlehorizons.mod.undergarment.DiaperDesign;
@@ -34,6 +35,8 @@ import cpw.mods.fml.common.FMLLog;
  * The Void Diaper has unlimited fill levels: the Centrifuge takes a batch out and returns the diaper with the rest, so
  * a machine simply runs again until it is empty.
  * <p>
+ * The Unpackager opens Diaper Packs, where the design and the number of diapers left are in the NBT.
+ * <p>
  * GregTech is only touched through reflection.
  */
 public final class DiaperRecipeLookup {
@@ -48,7 +51,8 @@ public final class DiaperRecipeLookup {
         SIMPLE_WASHER("simpleWasherRecipes"),
         ASSEMBLER("assemblerRecipes"),
         PRINTER("printerRecipes"),
-        CHEMICAL_BATH("chemicalBathRecipes");
+        CHEMICAL_BATH("chemicalBathRecipes"),
+        UNPACKAGER("unpackagerRecipes");
 
         final String field;
 
@@ -71,18 +75,22 @@ public final class DiaperRecipeLookup {
     private DiaperRecipeLookup() {}
 
     /**
-     * The recipe ({@code gregtech.api.util.GTRecipe}) for the first diaper among the inputs that this machine can
+     * The recipe ({@code gregtech.api.util.GTRecipe}) for the first diaper or Diaper Pack among the inputs that this
+     * machine can
      * process, or null.
      */
     public static Object findRecipe(Object backend, ItemStack[] items, FluidStack[] fluids) {
         if (items == null || SEARCHING.get() != null) return null;
         for (int i = 0; i < items.length; i++) {
-            if (items[i] == null || !(items[i].getItem() instanceof ItemDiaper)) continue;
+            if (items[i] == null) continue;
+            boolean pack = items[i].getItem() instanceof ItemDiaperPack;
+            if (!pack && !(items[i].getItem() instanceof ItemDiaper)) continue;
             try {
                 if (access == null) access = new Access();
                 Machine machine = access.machines.get(backend);
                 if (machine == null) return null;
-                Object recipe = recipe(machine, items, i, fluids);
+                if (pack != (machine == Machine.UNPACKAGER)) continue;
+                Object recipe = pack ? unpack(items[i]) : recipe(machine, items, i, fluids);
                 if (recipe != null) return recipe;
             } catch (Throwable t) {
                 if (!warned) {
@@ -94,6 +102,13 @@ public final class DiaperRecipeLookup {
             }
         }
         return null;
+    }
+
+    /** All diapers of one pack as a single stack, because the Unpackager has only two output slots. */
+    private static Object unpack(ItemStack pack) throws Exception {
+        List<ItemStack> outputs = new ArrayList<ItemStack>();
+        outputs.add(ItemDiaperPack.diapers(pack, ItemDiaperPack.getLeft(pack)));
+        return access.create(pack, outputs, null, null, LHConfig.unpackagerTicks, LHConfig.unpackagerEUt);
     }
 
     private static Object recipe(Machine machine, ItemStack[] items, int index, FluidStack[] fluids) throws Exception {
@@ -319,6 +334,7 @@ public final class DiaperRecipeLookup {
         if (LHConfig.fluidExtractorAmmoniaPerWetness > 0) check(Machine.FLUID_EXTRACTOR, plastic, null, true);
         if (LHConfig.washerRecipe) check(Machine.ORE_WASHER, cloth, water, false);
         if (LHConfig.simpleWasherRecipe) check(Machine.SIMPLE_WASHER, cloth, water, false);
+        checkPacks();
         if (LHConfig.motiveRecipes) {
             checkDesign(Machine.PRINTER);
             checkDesign(Machine.ASSEMBLER);
@@ -347,6 +363,22 @@ public final class DiaperRecipeLookup {
             log(machine, diaper.getDisplayName(), found, rejected);
         } catch (Throwable t) {
             FMLLog.warning("[LittleHorizons] Could not test the diaper recipes in %s: %s", machine.field, t);
+        }
+    }
+
+    private static void checkPacks() {
+        try {
+            ItemStack pack = ItemDiaperPack.create(DiaperType.NANO_DOUBLE, DiaperDesign.byIndex(3));
+            boolean found = access.find(Machine.UNPACKAGER, new ItemStack[] { pack }, null, null) != null;
+            String rejected = "";
+            for (DiaperType type : DiaperType.values()) {
+                if (!access.accepts(Machine.UNPACKAGER, ItemDiaperPack.create(type, DiaperDesign.byIndex(0)))) {
+                    rejected += " " + type.key;
+                }
+            }
+            log(Machine.UNPACKAGER, pack.getDisplayName(), found, rejected);
+        } catch (Throwable t) {
+            FMLLog.warning("[LittleHorizons] Could not test the Diaper Pack recipes: %s", t);
         }
     }
 
@@ -475,7 +507,7 @@ public final class DiaperRecipeLookup {
             return (FluidStack) getGas.invoke(chlorine, liters);
         }
 
-        /** One diaper in, matched with its exact NBT. Null if nothing would come out. */
+        /** One diaper or Diaper Pack in, matched with its exact NBT. Null if nothing would come out. */
         Object create(ItemStack diaper, List<ItemStack> outputs, FluidStack fluidIn, FluidStack fluidOut, int ticks,
             int euPerTick) throws Exception {
             if (outputs.isEmpty() && fluidOut == null) return null;

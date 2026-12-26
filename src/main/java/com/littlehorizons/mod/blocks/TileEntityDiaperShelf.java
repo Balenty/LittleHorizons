@@ -17,6 +17,7 @@ import com.littlehorizons.mod.items.ItemBabyPowderTin;
 import com.littlehorizons.mod.items.ItemCleaningTool;
 import com.littlehorizons.mod.items.ItemDiaper;
 import com.littlehorizons.mod.items.ItemDiaperBooster;
+import com.littlehorizons.mod.items.ItemDiaperPack;
 import com.littlehorizons.mod.items.ItemRashCream;
 import com.littlehorizons.mod.items.LHItems;
 import com.littlehorizons.mod.undergarment.Undergarment;
@@ -24,7 +25,9 @@ import com.littlehorizons.mod.undergarment.Undergarment;
 /**
  * 2x2 drawer-like nursery shelf storing up to {@link #MAX_PER_SLOT} identical clean diapers or care supplies per
  * compartment (even non-stackable ones, as long as damage and NBT are the same). A locked compartment keeps its item
- * type when it runs empty, so automation can fill it up again.
+ * type when it runs empty, so automation can fill it up again. A Diaper Pack is unpacked when it goes in: it needs as
+ * many
+ * free places as it holds diapers.
  */
 public class TileEntityDiaperShelf extends TileEntity implements IInventory {
 
@@ -71,11 +74,12 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
 
     /**
      * The only check for what may be stored; clicks, automation and Bogo Sorter all use it. Diapers, Underpads, Rag
-     * and Mop have to be clean.
+     * and Mop have to be clean. Diaper Packs are allowed too, but never stored as packs, see {@link #isPack}.
      */
     public static boolean isItemAllowed(ItemStack stack) {
         if (stack == null) return false;
         Item item = stack.getItem();
+        if (item instanceof ItemDiaperPack) return true;
         if (item instanceof ItemDiaper) {
             Undergarment u = Undergarment.of(stack);
             return u != null && u.getLiquids() == 0 && u.getSolids() == 0 && !u.isSoaked();
@@ -145,9 +149,52 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
         return a != null && b != null && a.isItemEqual(b) && ItemStack.areItemStackTagsEqual(a, b);
     }
 
+    /** Everything that stores items has to handle packs on their own: they are stored as diapers. */
+    private static boolean isPack(ItemStack stack) {
+        return stack != null && stack.getItem() instanceof ItemDiaperPack;
+    }
+
+    /**
+     * Unpacks as many packs as fit completely into compartments with the same diapers or locked to them. Returns the
+     * number of packs and takes them from {@code packs}.
+     */
+    private int depositPacks(ItemStack packs) {
+        int perPack = ItemDiaperPack.getLeft(packs);
+        int n = Math.min(packs.stackSize, matchingSpace(ItemDiaperPack.diapers(packs, 1)) / perPack);
+        if (n <= 0) return 0;
+        depositMatching(ItemDiaperPack.diapers(packs, n * perPack));
+        packs.stackSize -= n;
+        return n;
+    }
+
+    /** Like {@link #insert} for Diaper Packs; returns the number of packs. */
+    private int insertPacks(ItemStack packs, int preferredSlot) {
+        int perPack = ItemDiaperPack.getLeft(packs);
+        ItemStack diaper = ItemDiaperPack.diapers(packs, 1);
+        int moved = 0;
+        if (matchingSpace(diaper) < perPack) {
+            int target = preferredSlot >= 0 && preferredSlot < SLOTS && isFree(preferredSlot) ? preferredSlot : -1;
+            for (int i = 0; i < SLOTS && target < 0; i++) {
+                if (isFree(i)) target = i;
+            }
+            if (target < 0) return 0;
+            templates[target] = diaper;
+            counts[target] = perPack;
+            packs.stackSize--;
+            moved = 1;
+        }
+        if (packs.stackSize > 0) moved += depositPacks(packs);
+        if (moved > 0) sync();
+        return moved;
+    }
+
     /** Inserts as many items from {@code stack} as fit into {@code preferredSlot} (or matching/empty slot). */
     public int insert(ItemStack stack, int preferredSlot) {
         if (!isItemAllowed(stack) || stack.stackSize <= 0) return 0;
+        if (isPack(stack)) {
+            reconcileViews();
+            return insertPacks(stack, preferredSlot);
+        }
         int cap = MAX_PER_SLOT;
         int target = -1;
         // 1) Matching existing slot first
@@ -205,6 +252,11 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
         for (int invSlot = 0; invSlot < player.inventory.mainInventory.length; invSlot++) {
             ItemStack s = player.inventory.mainInventory[invSlot];
             if (s == null || s.stackSize <= 0 || !isItemAllowed(s)) continue;
+            if (isPack(s)) {
+                total += depositPacks(s) * ItemDiaperPack.getLeft(s);
+                if (s.stackSize <= 0) player.inventory.mainInventory[invSlot] = null;
+                continue;
+            }
             for (int i = 0; i < SLOTS; i++) {
                 if (matches(i, s)) {
                     int space = MAX_PER_SLOT - counts[i];
@@ -465,7 +517,11 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
         if (slot == DEPOSIT_SLOT) {
             if (stack != null && stack.stackSize > 0) {
                 ItemStack rest = stack.copy();
-                if (isItemAllowed(rest)) depositMatching(rest);
+                if (isPack(rest)) {
+                    depositPacks(rest);
+                } else if (isItemAllowed(rest)) {
+                    depositMatching(rest);
+                }
                 eject(rest);
                 sync();
             }
@@ -491,7 +547,15 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
             counts[c] = Math.max(0, counts[c] - window);
             forgetIfEmpty(c);
             int stored = 0;
-            if (isFree(c) && isItemAllowed(stack)) {
+            if (isPack(stack)) {
+                int perPack = ItemDiaperPack.getLeft(stack);
+                ItemStack diaper = ItemDiaperPack.diapers(stack, 1);
+                if (isFree(c) || matches(c, diaper)) {
+                    stored = Math.max(0, Math.min(stack.stackSize, (MAX_PER_SLOT - counts[c]) / perPack));
+                    if (stored > 0) templates[c] = diaper;
+                    counts[c] += stored * perPack;
+                }
+            } else if (isFree(c) && isItemAllowed(stack)) {
                 stored = Math.min(MAX_PER_SLOT, stack.stackSize);
                 ItemStack tmpl = stack.copy();
                 tmpl.stackSize = 1;
@@ -551,6 +615,13 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
     public boolean isItemValidForSlot(int slot, ItemStack stack) {
         if (!isItemAllowed(stack)) return false;
         reconcileViews();
+        if (isPack(stack)) {
+            ItemStack diaper = ItemDiaperPack.diapers(stack, 1);
+            int needed = ItemDiaperPack.getLeft(stack) * Math.max(1, stack.stackSize);
+            if (slot == DEPOSIT_SLOT) return matchingSpace(diaper) >= needed;
+            int window = compartment(slot);
+            return window >= 0 && matches(window, diaper) && counts[window] + needed <= MAX_PER_SLOT;
+        }
         if (slot == DEPOSIT_SLOT) {
             // Callers like Bogo Sorter assume the whole stack is accepted, so only allow it if everything fits.
             int size = Math.max(1, stack.stackSize);

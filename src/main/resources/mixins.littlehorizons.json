@@ -9,6 +9,7 @@
     "MixinBlockFence",
     "MixinBlockWall",
     "MixinEnchantmentHelper",
+    "MixinEntityLivingBase",
     "MixinFurnaceRecipes",
     "MixinPathFinder",
     "MixinSlot"
@@ -16,6 +17,7 @@
   "client": [
     "MixinForgeHooksClient",
     "MixinPlayerControllerMP",
-    "MixinRenderBiped"
+    "MixinRenderBiped",
+    "MixinRenderPlayer"
   ]
 }

@@ -4,6 +4,8 @@ import java.io.File;
 
 import net.minecraftforge.common.config.Configuration;
 
+import com.littlehorizons.mod.undergarment.DiaperType;
+
 import cpw.mods.fml.common.FMLLog;
 
 public final class LHConfig {
@@ -29,6 +31,8 @@ public final class LHConfig {
     public static int nightArmorPoints = 7;
     public static int nanoArmorPoints = 8;
     public static int voidArmorPoints = 9;
+    public static int bootiesArmorPoints = 1;
+    public static int grippySocksArmorPoints = 2;
     /** Double diapers: armor points on top of the single diaper of the same material. */
     public static int doubleClothArmorBonus = 1;
     public static int doublePlasticArmorBonus = 1;
@@ -154,6 +158,26 @@ public final class LHConfig {
     public static int doublePlasticGlueLiters = 72;
     public static int assemblerEUt = 30;
     public static int assemblerTicks = 100;
+    /** Unpackager: opens a Diaper Pack. */
+    public static int unpackagerEUt = 16;
+    public static int unpackagerTicks = 40;
+    /**
+     * Diaper Factory: machine ID, duration and materials for one pack of 16 single diapers. Every ingredient is about
+     * 25 % below 16 diapers from the Assembler and Printer. The pulp, sheet and dye keys were renamed with new
+     * defaults.
+     */
+    public static int diaperFactoryId = 26600;
+    public static int diaperFactoryTicks = 800;
+    public static int diaperFactoryGlueLiters = 1728;
+    public static int diaperFactoryDyeLitersPerPack = 864;
+    public static int diaperFactorySheetsPerPack = 36;
+    public static int diaperFactoryPulpPlastic = 96;
+    public static int diaperFactoryPulpSap = 48;
+    public static int diaperFactoryPulpNight = 60;
+    public static int diaperFactoryPulpNano = 60;
+    public static int diaperFactorySapPolymer = 48;
+    public static int diaperFactoryNightPolymer = 72;
+    public static int diaperFactoryNanoPolymer = 72;
     /** Ore Washer: a used diaper is washed like in a cauldron (feces + clean diaper), using water and energy. */
     public static boolean washerRecipe = true;
     public static int washerWaterLiters = 200;
@@ -435,6 +459,20 @@ public final class LHConfig {
                 .getInt("nanoArmorPoints", "balance", 8, 0, 20, "Armor points of the Nano Diaper (leggings).");
             voidArmorPoints = cfg
                 .getInt("voidArmorPoints", "balance", 9, 0, 20, "Armor points of the Void Diaper (leggings).");
+            bootiesArmorPoints = cfg.getInt(
+                "bootiesArmorPoints",
+                "balance",
+                1,
+                0,
+                20,
+                "Armor points of the Booties (boots). Requires a restart.");
+            grippySocksArmorPoints = cfg.getInt(
+                "grippySocksArmorPoints",
+                "balance",
+                2,
+                0,
+                20,
+                "Armor points of the Grippy Socks (boots). Requires a restart.");
             doubleClothArmorBonus = cfg.getInt(
                 "doubleClothArmorBonus",
                 "balance",
@@ -930,6 +968,89 @@ public final class LHConfig {
                 .getInt("assemblerEUt", g, 30, 1, 100000, "Assembler double diaper recipe: EU/t (30 = LV).");
             assemblerTicks = cfg
                 .getInt("assemblerTicks", g, 100, 1, 100000, "Assembler double diaper recipe: duration in ticks.");
+            unpackagerEUt = cfg
+                .getInt("unpackagerEUt", g, 16, 1, 8192, "Unpackager, opening a Diaper Pack: EU/t (LV = 32).");
+            unpackagerTicks = cfg
+                .getInt("unpackagerTicks", g, 40, 1, 100000, "Unpackager, opening a Diaper Pack: duration in ticks.");
+            diaperFactoryId = cfg.getInt(
+                "diaperFactoryId",
+                g,
+                26600,
+                0,
+                32766,
+                "Diaper Factory: GregTech machine ID. Only change it if another mod uses the same one: factories that are already built disappear. 0 = no Diaper Factory.");
+            diaperFactoryTicks = cfg.getInt(
+                "diaperFactoryTicks",
+                g,
+                800,
+                1,
+                100000,
+                "Diaper Factory: duration for one Diaper Pack in ticks, before overclocking.");
+            diaperFactoryGlueLiters = cfg.getInt(
+                "diaperFactoryGlueLiters",
+                g,
+                1728,
+                1,
+                32000,
+                "Diaper Factory: litres of Glue for a pack of 16 single diapers. Double diapers take twice the amount of everything except the dye.");
+            diaperFactoryDyeLitersPerPack = cfg.getInt(
+                "diaperFactoryDyeLitersPerPack",
+                g,
+                864,
+                1,
+                32000,
+                "Diaper Factory: litres of Chemical Dye for a pack with a design, the same for single and double diapers.");
+            diaperFactorySheetsPerPack = cfg.getInt(
+                "diaperFactorySheetsPerPack",
+                g,
+                36,
+                1,
+                1024,
+                "Diaper Factory: Thin Polyethylene Sheets for a pack.");
+            diaperFactoryPulpPlastic = cfg.getInt(
+                "diaperFactoryPulpPlastic",
+                g,
+                96,
+                1,
+                1024,
+                "Diaper Factory: Cellulose Pulp for a pack of Plastic Diapers.");
+            diaperFactoryPulpSap = cfg.getInt(
+                "diaperFactoryPulpSap",
+                g,
+                48,
+                1,
+                1024,
+                "Diaper Factory: Cellulose Pulp for a pack of SAP Diapers.");
+            diaperFactoryPulpNight = cfg.getInt(
+                "diaperFactoryPulpNight",
+                g,
+                60,
+                1,
+                1024,
+                "Diaper Factory: Cellulose Pulp for a pack of Night Diapers.");
+            diaperFactoryPulpNano = cfg.getInt(
+                "diaperFactoryPulpNano",
+                g,
+                60,
+                1,
+                1024,
+                "Diaper Factory: Cellulose Pulp for a pack of Nano Diapers.");
+            diaperFactorySapPolymer = cfg
+                .getInt("diaperFactorySapPolymer", g, 48, 1, 1024, "Diaper Factory: SAP for a pack of SAP Diapers.");
+            diaperFactoryNightPolymer = cfg.getInt(
+                "diaperFactoryNightPolymer",
+                g,
+                72,
+                1,
+                1024,
+                "Diaper Factory: Surface-Crosslinked SAP for a pack of Night Diapers.");
+            diaperFactoryNanoPolymer = cfg.getInt(
+                "diaperFactoryNanoPolymer",
+                g,
+                72,
+                1,
+                1024,
+                "Diaper Factory: Graphene-SAP for a pack of Nano Diapers.");
             washerRecipe = cfg.getBoolean(
                 "washerRecipe",
                 g,
@@ -1230,5 +1351,21 @@ public final class LHConfig {
         } finally {
             if (cfg.hasChanged()) cfg.save();
         }
+    }
+
+    /** Cellulose Pulp the Diaper Factory needs for one pack of single diapers of that type. */
+    public static int diaperFactoryPulp(DiaperType type) {
+        if (type.isSap()) return diaperFactoryPulpSap;
+        if (type.isNight()) return diaperFactoryPulpNight;
+        if (type.isNano()) return diaperFactoryPulpNano;
+        return diaperFactoryPulpPlastic;
+    }
+
+    /** SAP the Diaper Factory needs for one pack of single diapers of that type, 0 if the type has none. */
+    public static int diaperFactoryPolymer(DiaperType type) {
+        if (type.isSap()) return diaperFactorySapPolymer;
+        if (type.isNight()) return diaperFactoryNightPolymer;
+        if (type.isNano()) return diaperFactoryNanoPolymer;
+        return 0;
     }
 }

@@ -21,9 +21,12 @@ import com.littlehorizons.mod.LHConfig;
 import com.littlehorizons.mod.LHRecipes;
 import com.littlehorizons.mod.blocks.BlockUnderpad;
 import com.littlehorizons.mod.blocks.LHBlocks;
+import com.littlehorizons.mod.factory.DiaperFactory;
 import com.littlehorizons.mod.items.BabyFoodSort;
+import com.littlehorizons.mod.items.ClothesDesign;
 import com.littlehorizons.mod.items.ItemBabyBowl;
 import com.littlehorizons.mod.items.ItemCleaningTool;
+import com.littlehorizons.mod.items.ItemDiaperPack;
 import com.littlehorizons.mod.items.ItemMotive;
 import com.littlehorizons.mod.items.ItemPacifier;
 import com.littlehorizons.mod.items.LHItems;
@@ -86,6 +89,20 @@ public final class GregTechIntegration {
             else FMLLog.warning("[LittleHorizons] Acrylic Acid Cell is no fluid container, empty cell: %s", empty);
         } catch (Throwable t) {
             FMLLog.warning("[LittleHorizons] Could not register the Acrylic Acid Cell as fluid container: %s", t);
+            t.printStackTrace();
+        }
+    }
+
+    /**
+     * Registers the Diaper Factory. Its package is compiled against GregTech, so its classes must only be loaded when
+     * GregTech is installed. If GregTech has changed too much, only the machine is missing.
+     */
+    public static void registerFactory() {
+        if (!Loader.isModLoaded("gregtech")) return;
+        try {
+            DiaperFactory.registerMachine();
+        } catch (Throwable t) {
+            FMLLog.warning("[LittleHorizons] Could not register the Diaper Factory: %s", t);
             t.printStackTrace();
         }
     }
@@ -209,6 +226,24 @@ public final class GregTechIntegration {
             registerOnesies(api);
         } catch (Throwable t) {
             FMLLog.warning("[LittleHorizons] Could not add the Onesie recipes: %s", t);
+            t.printStackTrace();
+        }
+        try {
+            registerBabyClothes(api);
+        } catch (Throwable t) {
+            FMLLog.warning("[LittleHorizons] Could not add the recipes for the baby clothes: %s", t);
+            t.printStackTrace();
+        }
+        try {
+            registerDiaperPacks(api);
+        } catch (Throwable t) {
+            FMLLog.warning("[LittleHorizons] Could not add the Diaper Pack recipes: %s", t);
+            t.printStackTrace();
+        }
+        try {
+            DiaperFactory.registerRecipes();
+        } catch (Throwable t) {
+            FMLLog.warning("[LittleHorizons] Could not add the Diaper Factory recipes: %s", t);
             t.printStackTrace();
         }
         try {
@@ -920,24 +955,23 @@ public final class GregTechIntegration {
         FMLLog.info("[LittleHorizons] Registered the Chemical Bath recipes for printed diapers.");
     }
 
-    /** Chemical Bath: every onesie design + Chlorine = Plain White Onesie, on one NEI page. */
-    private static void registerOnesieBleaching(Api api) throws Exception {
+    /** Chemical Bath: every design of a piece of clothing + Chlorine = the plain white one, on one NEI page. */
+    private static void registerClothesBleaching(Api api, net.minecraft.item.Item item, int designs) throws Exception {
         Object bath = api.recipeMap("chemicalBathRecipes");
-        ItemStack[] printed = new ItemStack[OnesieDesign.count() - 1];
+        ItemStack[] printed = new ItemStack[designs - 1];
         for (int i = 0; i < printed.length; i++) {
-            printed[i] = new ItemStack(LHItems.ONESIE, 1, i + 1);
+            printed[i] = new ItemStack(item, 1, i + 1);
             api.addFull(
                 bath,
                 new ItemStack[] { printed[i] },
                 0,
                 new Object[] { api.chlorine(BLEACH_CHLORINE_LITERS) },
-                new ItemStack[] { new ItemStack(LHItems.ONESIE, 1, 0) },
+                new ItemStack[] { new ItemStack(item, 1, 0) },
                 BLEACH_EUT,
                 BLEACH_TICKS,
                 null);
         }
-        api.addBleachingPage(bath, printed, new ItemStack(LHItems.ONESIE, 1, 0));
-        FMLLog.info("[LittleHorizons] Registered the Chemical Bath recipes for %d onesie designs.", printed.length);
+        api.addBleachingPage(bath, printed, new ItemStack(item, 1, 0));
     }
 
     /**
@@ -988,39 +1022,98 @@ public final class GregTechIntegration {
                 new String[0]);
             FMLLog.info("[LittleHorizons] Registered the assembler recipe for the Plain White Onesie.");
         }
-        registerOnesiePrinting(api);
-        registerOnesieBleaching(api);
+        registerClothesPrinting(api, LHItems.ONESIE, OnesieDesign.count());
+        registerClothesBleaching(api, LHItems.ONESIE, OnesieDesign.count());
+    }
+
+    /** Mittens, Booties, Grippy Socks and Bonnet: made and printed like the onesie, one Woven Cotton less each. */
+    private static void registerBabyClothes(Api api) throws Exception {
+        ItemStack string = new ItemStack(net.minecraft.init.Items.string, 1);
+        ItemStack wool = new ItemStack(net.minecraft.init.Blocks.wool, 1, 0);
+        ItemStack wool2 = new ItemStack(net.minecraft.init.Blocks.wool, 2, 0);
+        addClothesAssembler(api, LHItems.MITTENS, 1, 2, wool, string);
+        addClothesAssembler(api, LHItems.BOOTIES, 1, 3, wool2, string);
+        addClothesAssembler(api, LHItems.GRIPPY_SOCKS, 1, 4, firstOre("plateRubber", 1), string);
+        addClothesAssembler(api, LHItems.BONNET, 2, 5, new ItemStack(net.minecraft.init.Items.string, 2));
+        net.minecraft.item.Item[] clothes = { LHItems.MITTENS, LHItems.BOOTIES, LHItems.GRIPPY_SOCKS, LHItems.BONNET };
+        for (net.minecraft.item.Item item : clothes) {
+            registerClothesPrinting(api, item, ClothesDesign.COUNT);
+            registerClothesBleaching(api, item, ClothesDesign.COUNT);
+        }
+        FMLLog.info("[LittleHorizons] Registered the recipes for Mittens, Booties, Grippy Socks and Bonnets.");
+    }
+
+    /** Unpackager: the plain packs for NEI; designs and opened packs come from {@link DiaperRecipeLookup}. */
+    private static void registerDiaperPacks(Api api) throws Exception {
+        DiaperDesign plain = DiaperDesign.byIndex(0);
+        for (DiaperType type : DiaperType.values()) {
+            ItemStack pack = ItemDiaperPack.create(type, plain);
+            api.addFull(
+                api.recipeMap("unpackagerRecipes"),
+                new ItemStack[] { pack },
+                0,
+                null,
+                new ItemStack[] { ItemDiaperPack.diapers(pack, ItemDiaperPack.SIZE) },
+                LHConfig.unpackagerEUt,
+                LHConfig.unpackagerTicks,
+                new String[0]);
+        }
+        FMLLog.info("[LittleHorizons] Registered the Unpackager recipes for Diaper Packs.");
+    }
+
+    private static void addClothesAssembler(Api api, net.minecraft.item.Item item, int cotton, int circuit,
+        ItemStack... others) throws Exception {
+        ItemStack cloth = LHRecipes.wovenCotton();
+        if (cloth == null) return;
+        cloth = cloth.copy();
+        cloth.stackSize = cotton;
+        ItemStack[] inputs = new ItemStack[others.length + 1];
+        inputs[0] = cloth;
+        for (int i = 0; i < others.length; i++) {
+            if (others[i] == null) return;
+            inputs[i + 1] = others[i];
+        }
+        api.addFull(
+            api.recipeMap("assemblerRecipes"),
+            inputs,
+            circuit,
+            null,
+            new ItemStack[] { new ItemStack(item, 1, 0) },
+            LHConfig.assemblerEUt,
+            LHConfig.assemblerTicks,
+            new String[0]);
     }
 
     /**
-     * Printer: Plain White Onesie + dye + circuit (1..18 = design). The machine adds the circuit of its circuit slot to
+     * Printer: plain white clothing + dye + circuit (number of the design). The machine adds the circuit of its circuit
+     * slot to
      * the item inputs, so the circuit is a normal second input although the Printer has one input slot. NEI's Printer
      * page has no place for a second input and would draw it on top of the first one. So the real recipe is hidden, and
      * NEI shows a copy that no machine uses, with the circuit only in the data slot (the special item).
      */
-    private static void registerOnesiePrinting(Api api) throws Exception {
+    private static void registerClothesPrinting(Api api, net.minecraft.item.Item item, int designs) throws Exception {
         Object printer = api.recipeMap("printerRecipes");
         int count = 0;
-        for (int design = 1; design < OnesieDesign.count(); design++) {
+        for (int design = 1; design < designs; design++) {
             Object dye = api.eitherFluid(
                 fluid("dye.watermixed." + OnesieDesign.dye(design), ONESIE_DYE_LITERS),
                 fluid("dye.chemical." + OnesieDesign.dye(design), ONESIE_DYE_LITERS));
             if (dye == null) {
-                FMLLog.warning("[LittleHorizons] No dye for the onesie '%s'.", OnesieDesign.key(design));
+                FMLLog.warning("[LittleHorizons] No dye for the clothes design '%s'.", OnesieDesign.key(design));
                 continue;
             }
             api.addPrinter(
                 printer,
-                new ItemStack(LHItems.ONESIE, 1, 0),
+                new ItemStack(item, 1, 0),
                 design,
                 dye,
-                new ItemStack(LHItems.ONESIE, 1, design),
+                new ItemStack(item, 1, design),
                 ONESIE_PRINT_EUT,
                 ONESIE_PRINT_TICKS,
                 PRINTER_HINT);
             count++;
         }
-        FMLLog.info("[LittleHorizons] Registered %d printer recipes for Onesies.", count);
+        FMLLog.info("[LittleHorizons] Registered %d printer recipes for %s.", count, item.getUnlocalizedName());
     }
 
     private static final String[] PRINTER_HINT = { "Set the circuit in the", "machine's circuit slot." };
@@ -1810,7 +1903,7 @@ public final class GregTechIntegration {
     // ---- helpers ---------------------------------------------------------------------------------------------
 
     /** Polyethylene Sheet = the foil of polyethylene (GregTech metaitem 29874), by ore dictionary or exact item. */
-    private static ItemStack sheet(int count) {
+    public static ItemStack sheet(int count) {
         List<ItemStack> ores = OreDictionary.getOres("foilPolyethylene");
         if (!ores.isEmpty()) {
             ItemStack stack = ores.get(0)

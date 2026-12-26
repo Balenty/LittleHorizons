@@ -90,7 +90,7 @@ public class ItemOnesie extends Item implements IBauble, IBaubleExpanded {
             return stack;
         }
         if (worn >= 0) {
-            ItemStack old = BaublesIntegration.swapOnesie(player, stack);
+            ItemStack old = BaublesIntegration.swapWorn(player, stack);
             if (old == null) return stack;
             world.playSoundAtEntity(player, "step.cloth", 0.7F, 1.2F);
             Chat.flavor(player, "message.littlehorizons.onesie.equip");

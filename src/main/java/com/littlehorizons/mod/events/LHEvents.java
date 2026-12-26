@@ -43,6 +43,7 @@ import com.littlehorizons.mod.integration.QuestIntegration;
 import com.littlehorizons.mod.items.BabyMeal;
 import com.littlehorizons.mod.items.ItemCleaningTool;
 import com.littlehorizons.mod.items.ItemDiaper;
+import com.littlehorizons.mod.items.ItemFootwear;
 import com.littlehorizons.mod.items.ItemLockablePants;
 import com.littlehorizons.mod.items.ItemToddlerLeash;
 import com.littlehorizons.mod.items.LHItems;
@@ -87,6 +88,7 @@ public class LHEvents {
         if (event.side != Side.SERVER) return;
         checkPuddleLanding(player);
         DiaperEffects.tickRoot(player);
+        DiaperEffects.updateBooties(player);
         TableLying.tick(player);
         LockedPants.tick(player);
         ToddlerLeash.tick(player);
@@ -155,6 +157,7 @@ public class LHEvents {
             || player.isRiding()
             || player.capabilities.isFlying
             || DiaperEffects.isRooted(player)
+            || ItemFootwear.isWearing(player, LHItems.GRIPPY_SOCKS)
             || !isInPuddle(player)) {
             PUDDLE_POS.remove(player);
             return;
@@ -177,6 +180,7 @@ public class LHEvents {
         if (entity instanceof EntityPlayer && ((EntityPlayer) entity).capabilities.isFlying) return;
         double speed = Math.hypot(entity.motionX, entity.motionZ);
         if (speed <= 0.005D || !isInPuddle(entity)) return;
+        if (ItemFootwear.isWearing(entity, LHItems.GRIPPY_SOCKS)) return;
         double maxSpeed = entity.isSprinting() ? 0.36D : 0.25D;
         double target = Math.min(Math.max(speed, maxSpeed), speed * 1.52D);
         double factor = target / speed;

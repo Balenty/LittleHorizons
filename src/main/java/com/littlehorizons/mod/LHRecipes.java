@@ -28,6 +28,7 @@ import com.littlehorizons.mod.items.ItemBabyBowl;
 import com.littlehorizons.mod.items.ItemBabyPowderTin;
 import com.littlehorizons.mod.items.ItemDiaper;
 import com.littlehorizons.mod.items.ItemDiaperBooster;
+import com.littlehorizons.mod.items.ItemDiaperPack;
 import com.littlehorizons.mod.items.ItemPacifier;
 import com.littlehorizons.mod.items.ItemRashCream;
 import com.littlehorizons.mod.items.LHItems;
@@ -237,6 +238,14 @@ public final class LHRecipes {
             RecipeSorter.Category.SHAPELESS,
             "after:minecraft:shapeless");
         GameRegistry.addRecipe(new BoosterApplyRecipe());
+
+        // One diaper out of a Diaper Pack; the pack stays in the grid until it is empty.
+        RecipeSorter.register(
+            LittleHorizonsMod.MODID + ":open_pack",
+            OpenPackRecipe.class,
+            RecipeSorter.Category.SHAPELESS,
+            "after:minecraft:shapeless");
+        GameRegistry.addRecipe(new OpenPackRecipe());
 
         // Refilling a Baby Powder Tin in a crafting grid (1 Baby Powder per charge, up to 32/32; right-click or LV
         // Canning Machine fills all 32 at once).
@@ -521,6 +530,52 @@ public final class LHRecipes {
                     wovenIngredient,
                     'S',
                     Items.string));
+            // The other white clothes, printed the same way
+            GameRegistry.addRecipe(
+                new ShapedOreRecipe(
+                    new ItemStack(LHItems.MITTENS, 1, 0),
+                    "W W",
+                    " L ",
+                    " S ",
+                    'W',
+                    wovenIngredient,
+                    'L',
+                    new ItemStack(Blocks.wool, 1, 0),
+                    'S',
+                    Items.string));
+            GameRegistry.addRecipe(
+                new ShapedOreRecipe(
+                    new ItemStack(LHItems.BOOTIES, 1, 0),
+                    "WSW",
+                    "L L",
+                    'W',
+                    wovenIngredient,
+                    'S',
+                    Items.string,
+                    'L',
+                    new ItemStack(Blocks.wool, 1, 0)));
+            Object rubber = OreDictionary.getOres("plateRubber")
+                .isEmpty() ? Items.slime_ball : "plateRubber";
+            GameRegistry.addRecipe(
+                new ShapedOreRecipe(
+                    new ItemStack(LHItems.GRIPPY_SOCKS, 1, 0),
+                    "WSW",
+                    " R ",
+                    'W',
+                    wovenIngredient,
+                    'S',
+                    Items.string,
+                    'R',
+                    rubber));
+            GameRegistry.addRecipe(
+                new ShapedOreRecipe(
+                    new ItemStack(LHItems.BONNET, 1, 0),
+                    "WWW",
+                    "S S",
+                    'W',
+                    wovenIngredient,
+                    'S',
+                    Items.string));
         }
 
         // Double diapers (both materials) are made in the Assembler only, see GregTechIntegration.
@@ -705,6 +760,40 @@ public final class LHRecipes {
         @Override
         public ItemStack getRecipeOutput() {
             return Undergarment.create(DiaperType.CLOTH, DiaperDesign.byIndex(0), 0, 0, true);
+        }
+    }
+
+    /**
+     * Shapeless crafting recipe: Diaper Pack -> 1 diaper; the opened pack is the container item. Only for a single pack
+     * in the slot: from a stack, every opened pack would have to leave the grid and shift-click would open them all.
+     */
+    private static final class OpenPackRecipe implements IRecipe {
+
+        @Override
+        public boolean matches(InventoryCrafting inv, World world) {
+            return getCraftingResult(inv) != null;
+        }
+
+        @Override
+        public ItemStack getCraftingResult(InventoryCrafting inv) {
+            ItemStack pack = null;
+            for (int i = 0; i < inv.getSizeInventory(); i++) {
+                ItemStack s = inv.getStackInSlot(i);
+                if (s == null) continue;
+                if (pack != null || !(s.getItem() instanceof ItemDiaperPack) || s.stackSize != 1) return null;
+                pack = s;
+            }
+            return pack != null ? ItemDiaperPack.diapers(pack, 1) : null;
+        }
+
+        @Override
+        public int getRecipeSize() {
+            return 1;
+        }
+
+        @Override
+        public ItemStack getRecipeOutput() {
+            return Undergarment.createClean(DiaperType.CLOTH, DiaperDesign.byIndex(0));
         }
     }
 

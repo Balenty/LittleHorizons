@@ -99,17 +99,7 @@ public final class ModelOnesie {
 
     private static void draw(ModelBiped pose, int design, ItemStack diaper, int[] buckets, boolean chestplate,
         boolean leggings) {
-        if (textures == null) {
-            textures = new ResourceLocation[OnesieDesign.count()];
-            for (int i = 0; i < textures.length; i++) {
-                textures[i] = new ResourceLocation(
-                    LittleHorizonsMod.MODID,
-                    "textures/models/onesie/" + OnesieDesign.key(i) + ".png");
-            }
-        }
-        Minecraft.getMinecraft()
-            .getTextureManager()
-            .bindTexture(textures[OnesieDesign.clamp(design)]);
+        bind(design);
         boolean cull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
         GL11.glDisable(GL11.GL_CULL_FACE);
         GL11.glColor4f(1F, 1F, 1F, 1F);
@@ -125,6 +115,21 @@ public final class ModelOnesie {
         drawSleeve(pose.bipedLeftArm, false);
 
         if (cull) GL11.glEnable(GL11.GL_CULL_FACE);
+    }
+
+    /** Binds the texture of a design, also for {@link ModelClothes}. */
+    static void bind(int design) {
+        if (textures == null) {
+            textures = new ResourceLocation[OnesieDesign.count()];
+            for (int i = 0; i < textures.length; i++) {
+                textures[i] = new ResourceLocation(
+                    LittleHorizonsMod.MODID,
+                    "textures/models/onesie/" + OnesieDesign.key(i) + ".png");
+            }
+        }
+        Minecraft.getMinecraft()
+            .getTextureManager()
+            .bindTexture(textures[OnesieDesign.clamp(design)]);
     }
 
     private static void drawDiaperPart(ItemStack diaper, int[] buckets, boolean chestplate, boolean leggings) {

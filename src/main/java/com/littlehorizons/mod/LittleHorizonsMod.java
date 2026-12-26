@@ -48,7 +48,9 @@ import cpw.mods.fml.common.registry.GameRegistry;
     modid = LittleHorizonsMod.MODID,
     name = "LittleHorizons",
     version = Tags.VERSION,
-    acceptedMinecraftVersions = "[1.7.10]")
+    acceptedMinecraftVersions = "[1.7.10]",
+    // GregTech must have started its preInit before the Diaper Factory is registered.
+    dependencies = "after:gregtech")
 public class LittleHorizonsMod {
 
     public static final String MODID = "littlehorizons";
@@ -83,6 +85,7 @@ public class LittleHorizonsMod {
         LHAchievement.register();
         // In init: GregTech's empty cell exists, and GregTech reads the fluid containers in its postInit.
         GregTechIntegration.registerCell();
+        GregTechIntegration.registerFactory();
         // Waila calls this method itself; without Waila the message is ignored.
         FMLInterModComms
             .sendMessage("Waila", "register", "com.littlehorizons.mod.integration.WailaIntegration.register");
