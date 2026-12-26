@@ -183,6 +183,4 @@ Please clone the repository instead of downloading it as a ZIP: the version numb
 
 ## License
 
-LittleHorizons by Balenty is released under the [MIT License](LICENSE). CrinkleMod is also under the MIT License; its
-original license text is in
-[LICENSE-CrinkleMod-original](src/main/resources/LICENSE-CrinkleMod-original).
+LittleHorizons by Balenty is released under the [MIT License](LICENSE). CrinkleMod is also under the MIT License.
