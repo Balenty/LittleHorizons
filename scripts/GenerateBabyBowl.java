@@ -158,7 +158,7 @@ public class GenerateBabyBowl {
     }
 
     private static void guides() throws Exception {
-        for (String guide : new String[] { "docs/LittleHorizons-Guide.html", "docs/LittleHorizons-Guide-EN.html" }) {
+        for (String guide : new String[] { "docs/index-DE.html", "docs/index.html" }) {
             Path path = new File(guide).toPath();
             String html = new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
             html = icon(html, "baby_bowl", tinted(0, 0));

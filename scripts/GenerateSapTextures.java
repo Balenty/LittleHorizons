@@ -39,7 +39,7 @@ public class GenerateSapTextures {
             ImageIO.write(big, "png", png);
             String icon = "\"" + names[i] + "\":\"data:image/png;base64,"
                 + Base64.getEncoder().encodeToString(png.toByteArray()) + "\"";
-            for (String guide : new String[] { "docs/LittleHorizons-Guide.html", "docs/LittleHorizons-Guide-EN.html" }) {
+            for (String guide : new String[] { "docs/index-DE.html", "docs/index.html" }) {
                 Path path = new File(guide).toPath();
                 String html = new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
                 String key = "\"" + names[i] + "\":\"data:image/png;base64,";
