@@ -188,7 +188,6 @@ public class EntityRideOnCar extends Entity {
         worldObj.playSoundAtEntity(this, "note.pling", 1.0F, pitch);
     }
 
-    @SideOnly(Side.CLIENT)
     private void interpolate() {
         if (lerpSteps <= 0) return;
         double x = posX + (lerpX - posX) / lerpSteps;
@@ -199,7 +198,6 @@ public class EntityRideOnCar extends Entity {
         setPosition(x, y, z);
     }
 
-    @SideOnly(Side.CLIENT)
     private void animate() {
         double yaw = Math.toRadians(rotationYaw);
         double rolled = -Math.sin(yaw) * (posX - prevPosX) + Math.cos(yaw) * (posZ - prevPosZ);
@@ -249,7 +247,7 @@ public class EntityRideOnCar extends Entity {
 
     @Override
     public boolean interactFirst(EntityPlayer player) {
-        if (player instanceof FakePlayer) return false;
+        if (player instanceof FakePlayer || com.littlehorizons.mod.table.TableLying.isLying(player)) return false;
         if (riddenByEntity != null) return true;
         if (worldObj.isRemote) return true;
         if (player.isSneaking()) {

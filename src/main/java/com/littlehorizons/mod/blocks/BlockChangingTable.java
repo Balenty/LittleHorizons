@@ -143,8 +143,15 @@ public class BlockChangingTable extends BlockContainer implements MatFurniture.T
     }
 
     @Override
+    public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
+        MatDecor.dropIfLeft(world, x, y, z);
+        super.breakBlock(world, x, y, z, block, meta);
+    }
+
+    @Override
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
         float hitY, float hitZ) {
+        if (player instanceof net.minecraftforge.common.util.FakePlayer) return false;
         if (world.isRemote) return true;
         // Both parts work the same; the bookkeeping is done at the head part.
         int meta = world.getBlockMetadata(x, y, z);
@@ -155,7 +162,7 @@ public class BlockChangingTable extends BlockContainer implements MatFurniture.T
         }
         EntityPlayer lying = TableLying.lyingOn(world, x, y, z);
         if (lying == null) {
-            if (TableLying.isLying(player)) return true; // already lying somewhere else
+            if (player.isRiding() || TableLying.isLying(player)) return true; // already seated or lying somewhere else
             if (Undergarment.worn(player) == null) {
                 Chat.warn(player, "message.littlehorizons.table.nodiaper");
                 return true;

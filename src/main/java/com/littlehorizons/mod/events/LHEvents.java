@@ -196,7 +196,7 @@ public class LHEvents {
         EnumAction action = event.item.getItemUseAction();
         int hunger = FoodUtil.hungerOf(event.item);
         if (event.item.getItem() instanceof BabyMeal) {
-            Metabolism.onConsumed(player, true, hunger); // Baby Food counts like the Baby Bottle
+            return; // BabyMeal.nourish already applied metabolism pressure
         } else if (action == EnumAction.eat) {
             Metabolism.onConsumed(player, false, hunger);
         } else if (action == EnumAction.drink) {
@@ -242,11 +242,14 @@ public class LHEvents {
         return null;
     }
 
+    /** Positions {x, y, z} of the head half and foot half of the Crib, so Mobile checks always use the head end. */
     private static int[][] cribHalves(World world, int x, int y, int z) {
         int meta = world.getBlockMetadata(x, y, z);
         int[] toHead = BlockBed.field_149981_a[BlockBed.getDirection(meta)];
-        int sign = BlockBed.isBlockHeadOfBed(meta) ? -1 : 1;
-        return new int[][] { { x, y, z }, { x + sign * toHead[0], y, z + sign * toHead[1] } };
+        if (BlockBed.isBlockHeadOfBed(meta)) {
+            return new int[][] { { x, y, z }, { x - toHead[0], y, z - toHead[1] } };
+        }
+        return new int[][] { { x + toHead[0], y, z + toHead[1] }, { x, y, z } };
     }
 
     /** A Baby Mobile hanging above the Crib grants Absorption II for 10 minutes. */
@@ -459,7 +462,7 @@ public class LHEvents {
      * Creative players break blocks with the first click, and the block never hears of it. On the front of a Diaper
      * Shelf the click takes an item like in Survival and never breaks the shelf; the other faces break it as usual.
      */
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onCreativeShelfClick(PlayerInteractEvent event) {
         if (event.action != PlayerInteractEvent.Action.LEFT_CLICK_BLOCK || event.world.isRemote) return;
         if (!event.entityPlayer.capabilities.isCreativeMode) return;

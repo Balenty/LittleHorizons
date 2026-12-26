@@ -376,18 +376,27 @@ public final class TableChange {
             fresh.stackSize = 1;
             lying.inventory.armorInventory[1] = fresh;
             boolean storedInBag = lying == giver && storeInAnyBag(giver, used);
-            giver.inventory.setInventorySlotContents(giver.inventory.currentItem, storedInBag ? null : used);
+            if (held.stackSize <= 1) {
+                giver.inventory.setInventorySlotContents(giver.inventory.currentItem, storedInBag ? null : used);
+            } else {
+                held.stackSize--;
+                if (!storedInBag && used != null) {
+                    if (giver.inventory.getFirstEmptyStack() < 0 || !giver.inventory.addItemStackToInventory(used)) {
+                        giver.entityDropItem(used, 0.5F);
+                    }
+                }
+            }
         } else if (held != null && held.getItem() instanceof ItemDiaperBag
             && ItemDiaperBag.findDiaperSlot(held, LHConfig.changeNeedsFreshDiaper) >= 0) {
                 int bagSlot = ItemDiaperBag.findDiaperSlot(held, LHConfig.changeNeedsFreshDiaper);
-                ItemStack fresh = ItemDiaperBag.swapDiaper(held, bagSlot, used);
+                ItemStack fresh = ItemDiaperBag.swapDiaper(held, bagSlot, used, giver);
                 if (fresh == null) return;
                 lying.inventory.armorInventory[1] = fresh;
             } else {
                 int[] bagSource = findBagDiaper(giver);
                 if (bagSource == null) return;
                 ItemStack bag = giver.inventory.mainInventory[bagSource[0]];
-                ItemStack fresh = ItemDiaperBag.swapDiaper(bag, bagSource[1], used);
+                ItemStack fresh = ItemDiaperBag.swapDiaper(bag, bagSource[1], used, giver);
                 if (fresh == null) return;
                 lying.inventory.armorInventory[1] = fresh;
             }

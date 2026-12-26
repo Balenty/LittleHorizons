@@ -129,7 +129,8 @@ final class QuestChapter {
         properties.setString("name", string(file, "name"));
         properties.setString("desc", string(file, "desc"));
         properties.setString("visibility", "NORMAL");
-        properties.setTag("icon", item(string(file, "icon")));
+        NBTTagCompound lineIcon = item(string(file, "icon"));
+        if (lineIcon != null) properties.setTag("icon", lineIcon);
         tag.setTag("properties", wrap(properties));
         tag.setTag("quests", entries);
         NBTTagCompound before = line.writeToNBT(new NBTTagCompound(), null);
@@ -237,8 +238,10 @@ final class QuestChapter {
         }
         if (json.has("anyOf")) {
             NBTTagList required = items(json.getAsJsonArray("anyOf"));
-            addRetrieval(tasks, required, true);
-            if (icon == null) icon = required.getCompoundTagAt(0);
+            if (required.tagCount() > 0) {
+                addRetrieval(tasks, required, true);
+                if (icon == null) icon = required.getCompoundTagAt(0);
+            }
         }
         if (json.has("fluid")) {
             String[] parts = string(json, "fluid").split(" x");
@@ -271,7 +274,9 @@ final class QuestChapter {
         for (int i = 0; i < rewardItems.tagCount(); i++) completeDiaper(rewardItems.getCompoundTagAt(i));
         if (rewardItems.tagCount() > 0) reward("bq_standard:item", rewards).setTag("rewards", rewardItems);
         if (json.has("choice")) {
-            reward("bq_standard:choice", rewards).setTag("choices", items(json.getAsJsonArray("choice")));
+            NBTTagList choices = items(json.getAsJsonArray("choice"));
+            for (int i = 0; i < choices.tagCount(); i++) completeDiaper(choices.getCompoundTagAt(i));
+            if (choices.tagCount() > 0) reward("bq_standard:choice", rewards).setTag("choices", choices);
         }
 
         NBTTagList required = new NBTTagList();

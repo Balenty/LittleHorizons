@@ -1,5 +1,8 @@
 package com.littlehorizons.mod.client;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.Tessellator;
@@ -20,6 +23,7 @@ import com.littlehorizons.mod.client.model.ModelOnesie;
 import com.littlehorizons.mod.client.render.LeashRenderer;
 import com.littlehorizons.mod.integration.BaublesIntegration;
 import com.littlehorizons.mod.items.LHItems;
+import com.littlehorizons.mod.network.ClientState;
 import com.littlehorizons.mod.network.LeashClient;
 import com.littlehorizons.mod.network.LyingClient;
 import com.littlehorizons.mod.network.MessageLeashPull;
@@ -70,9 +74,17 @@ public class ClientEvents {
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.START) return;
         EntityPlayer p = Minecraft.getMinecraft().thePlayer;
-        if (p == null) VoidFlash.clear(); // no world is open
+        if (p == null) {
+            // No world is open: drop all per-world client state.
+            VoidFlash.clear();
+            LeashClient.clear();
+            LyingClient.clear();
+            ClientState.clear();
+            return;
+        }
+        LeashClient.clearPullIfUnleashed(p.getEntityId());
         MessageLeashPull pull = LeashClient.currentPull();
-        if (p == null || pull == null || p.isRiding()) return;
+        if (pull == null || p.isRiding()) return;
         p.motionX = pull.motionX;
         p.motionZ = pull.motionZ;
         if (pull.hop && p.onGround) p.motionY = 0.42D;
@@ -89,9 +101,20 @@ public class ClientEvents {
     /** The model rotates around the feet, so half of the body thickness would sink into the pad without a lift. */
     private static final double LIFT = 0.2;
 
-    private boolean applied;
-    private float savedBody;
-    private float savedPrevBody;
+    private static final class LyingRenderFrame {
+
+        final boolean applied;
+        final float savedBody;
+        final float savedPrevBody;
+
+        LyingRenderFrame(boolean applied, float savedBody, float savedPrevBody) {
+            this.applied = applied;
+            this.savedBody = savedBody;
+            this.savedPrevBody = savedPrevBody;
+        }
+    }
+
+    private final Deque<LyingRenderFrame> renderStack = new ArrayDeque<LyingRenderFrame>();
 
     /**
      * Tips the player over: the body is turned to face away from the head direction, then the whole render is
@@ -101,10 +124,12 @@ public class ClientEvents {
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onRenderPre(RenderPlayerEvent.Pre event) {
-        applied = false;
         EntityPlayer player = event.entityPlayer;
         int facing = LyingClient.facingOf(player.getEntityId());
-        if (facing < 0) return;
+        if (facing < 0) {
+            renderStack.push(new LyingRenderFrame(false, 0F, 0F));
+            return;
+        }
 
         float dx = HEAD_X[facing];
         float dz = HEAD_Z[facing];
@@ -117,8 +142,8 @@ public class ClientEvents {
             - player.yOffset;
         double z = player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * pt - RenderManager.renderPosZ;
 
-        savedBody = player.renderYawOffset;
-        savedPrevBody = player.prevRenderYawOffset;
+        float savedBody = player.renderYawOffset;
+        float savedPrevBody = player.prevRenderYawOffset;
         float yaw = (float) Math.toDegrees(Math.atan2(dx, -dz)); // faces away from the head direction
         player.renderYawOffset = yaw;
         player.prevRenderYawOffset = yaw;
@@ -132,16 +157,17 @@ public class ClientEvents {
         GL11.glTranslated(-FEET_OFFSET * dx, LIFT, -FEET_OFFSET * dz);
         GL11.glRotatef(90F, dz, 0F, -dx); // head (up) swings towards the head direction
         GL11.glTranslated(-x, -y, -z);
-        applied = true;
+        renderStack.push(new LyingRenderFrame(true, savedBody, savedPrevBody));
     }
 
     @SubscribeEvent
     public void onRenderPost(RenderPlayerEvent.Post event) {
-        if (!applied) return;
-        applied = false;
+        if (renderStack.isEmpty()) return;
+        LyingRenderFrame frame = renderStack.pop();
+        if (!frame.applied) return;
         GL11.glPopMatrix();
-        event.entityPlayer.renderYawOffset = savedBody;
-        event.entityPlayer.prevRenderYawOffset = savedPrevBody;
+        event.entityPlayer.renderYawOffset = frame.savedBody;
+        event.entityPlayer.prevRenderYawOffset = frame.savedPrevBody;
     }
 
     // ---- first person view while lying ---------------------------------------------------------------------------

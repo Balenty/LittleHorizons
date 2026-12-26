@@ -66,6 +66,10 @@ public class ItemBabyBowl extends RefillableMeal {
 
     @Override
     void onServed(ItemStack stack, EntityPlayer player, EntityPlayer feeder) {
+        if (com.littlehorizons.mod.table.HighChair.isSeated(player)) {
+            com.littlehorizons.mod.progress.Progress
+                .grant(player, com.littlehorizons.mod.progress.LHAchievement.BEST_SEAT);
+        }
         player.worldObj.playSoundAtEntity(player, "random.eat", 0.6F, 1.1F);
         if (feeder == null) Chat.flavor(player, "message.littlehorizons.baby_bowl.spoon");
     }

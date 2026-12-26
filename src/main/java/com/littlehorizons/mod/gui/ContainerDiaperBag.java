@@ -60,8 +60,14 @@ public class ContainerDiaperBag extends Container {
 
     @Override
     public ItemStack slotClick(int slotId, int clickedButton, int mode, EntityPlayer player) {
-        // Prevent swapping the open bag itself via number keys (mode 2).
-        if (mode == 2 && clickedButton == bagSlot) return null;
+        // Prevent swapping the open bag itself or oversized unstackable stacks via number keys (mode 2).
+        if (mode == 2) {
+            if (clickedButton == bagSlot) return null;
+            if (slotId >= 0 && slotId < ItemDiaperBag.SLOTS && clickedButton >= 0 && clickedButton < 9) {
+                ItemStack hotbar = player.inventory.getStackInSlot(clickedButton);
+                if (hotbar != null && hotbar.stackSize > hotbar.getMaxStackSize()) return null;
+            }
+        }
         if (!bagInv.isOpenBag()) return null;
         bagInv.refresh();
         return super.slotClick(slotId, clickedButton, mode, player);

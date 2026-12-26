@@ -207,8 +207,6 @@ public final class LHConfig {
     public static boolean centrifugeRecipe = true;
     public static int centrifugeAmmoniaPerWetness = 100;
     public static int centrifugeFecesPerMessiness = 2;
-    public static int centrifugePullUpCellulose = 1;
-    public static int centrifugeClothCellulose = 3;
     public static int centrifugePlasticCellulose = 4;
     public static int centrifugePlasticSheets = 2;
     public static int centrifugeSapCellulose = 2;
@@ -1139,15 +1137,10 @@ public final class LHConfig {
                 0,
                 64,
                 "Centrifuge: feces per unit of messiness. 0 = no feces.");
-            centrifugePullUpCellulose = cfg
-                .getInt("centrifugePullUpCelluloseCount", g, 1, 0, 64, "Centrifuge: cellulose items from a Pull-Up.");
-            centrifugeClothCellulose = cfg.getInt(
-                "centrifugeClothCelluloseCount",
-                g,
-                3,
-                0,
-                64,
-                "Centrifuge: cellulose items from a Cloth Diaper.");
+            cfg.getCategory(g)
+                .remove("centrifugePullUpCelluloseCount");
+            cfg.getCategory(g)
+                .remove("centrifugeClothCelluloseCount");
             centrifugePlasticCellulose = cfg.getInt(
                 "centrifugePlasticCellulose",
                 g,

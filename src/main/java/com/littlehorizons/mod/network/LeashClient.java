@@ -27,8 +27,18 @@ public final class LeashClient {
             LEASHES.put(leashedId, new long[] { holderId, System.currentTimeMillis() });
         } else {
             LEASHES.remove(leashedId);
-            pull = null;
+            if (LEASHES.isEmpty()) pull = null;
         }
+    }
+
+    public static void clearPullIfUnleashed(int localEntityId) {
+        if (!LEASHES.containsKey(localEntityId)) pull = null;
+    }
+
+    public static void clear() {
+        LEASHES.clear();
+        pull = null;
+        pullTime = 0L;
     }
 
     public static boolean isHeldBy(int leashedId, int holderId) {

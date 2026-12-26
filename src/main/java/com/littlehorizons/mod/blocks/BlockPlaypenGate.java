@@ -104,7 +104,7 @@ public class BlockPlaypenGate extends Block {
     /** The Playmat or Underpad underneath stays. */
     @Override
     public boolean removedByPlayer(World world, EntityPlayer player, int x, int y, int z, boolean willHarvest) {
-        int mat = MatDecor.matAt(world, x, y, z);
+        int mat = MatDecor.takeMat(world, x, y, z);
         boolean removed = super.removedByPlayer(world, player, x, y, z, willHarvest);
         MatDecor.restore(world, x, y, z, mat);
         return removed;
@@ -112,9 +112,20 @@ public class BlockPlaypenGate extends Block {
 
     @Override
     public void onBlockExploded(World world, int x, int y, int z, Explosion explosion) {
-        int mat = MatDecor.matAt(world, x, y, z);
+        int mat = MatDecor.takeMat(world, x, y, z);
         super.onBlockExploded(world, x, y, z, explosion);
         MatDecor.restore(world, x, y, z, mat);
+    }
+
+    @Override
+    public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
+        MatDecor.dropIfLeft(world, x, y, z);
+        super.breakBlock(world, x, y, z, block, meta);
+    }
+
+    @Override
+    public int getMobilityFlag() {
+        return 2;
     }
 
     @Override

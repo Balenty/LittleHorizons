@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.WeakHashMap;
 
 import net.minecraft.block.Block;
@@ -114,7 +113,18 @@ public class BlockDiaperShelf extends BlockContainer {
         }
     }
 
-    private static final Map<UUID, Long> LAST_CLICK_MS = new HashMap<UUID, Long>();
+    private static final class ClickState {
+
+        final String posKey;
+        final long timeMs;
+
+        ClickState(String posKey, long timeMs) {
+            this.posKey = posKey;
+            this.timeMs = timeMs;
+        }
+    }
+
+    private static final Map<EntityPlayer, ClickState> LAST_CLICK = new WeakHashMap<EntityPlayer, ClickState>();
     private static final long DOUBLE_CLICK_WINDOW_MS = 350L;
 
     /** Server side: the shelf (see {@link #posKey}) whose label box a player has opened. */
@@ -122,7 +132,7 @@ public class BlockDiaperShelf extends BlockContainer {
 
     /** The server has stopped. */
     public static void clear() {
-        LAST_CLICK_MS.clear();
+        LAST_CLICK.clear();
         LABEL_OPEN.clear();
         PENDING_LABELS.clear();
     }
@@ -133,6 +143,11 @@ public class BlockDiaperShelf extends BlockContainer {
      */
     public static boolean finishLabel(EntityPlayer player, int x, int y, int z) {
         return posKey(player.worldObj, x, y, z).equals(LABEL_OPEN.remove(player));
+    }
+
+    public static void cancelLabel(EntityPlayer player, int x, int y, int z) {
+        String key = posKey(player.worldObj, x, y, z);
+        if (key.equals(LABEL_OPEN.get(player))) LABEL_OPEN.remove(player);
     }
 
     /** Returns true if {@code side} is the open front face of the shelf for the given {@code facing}. */
@@ -203,8 +218,9 @@ public class BlockDiaperShelf extends BlockContainer {
         }
 
         long now = System.currentTimeMillis();
-        Long prev = LAST_CLICK_MS.put(player.getUniqueID(), now);
-        boolean doubleClick = prev != null && (now - prev) <= DOUBLE_CLICK_WINDOW_MS;
+        String key = posKey(world, x, y, z);
+        ClickState prev = LAST_CLICK.put(player, new ClickState(key, now));
+        boolean doubleClick = prev != null && key.equals(prev.posKey) && (now - prev.timeMs) <= DOUBLE_CLICK_WINDOW_MS;
 
         if (doubleClick) {
             int moved = shelf.insertAllMatching(player);

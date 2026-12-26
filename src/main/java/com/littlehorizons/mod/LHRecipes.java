@@ -735,7 +735,7 @@ public final class LHRecipes {
                 if (s.getItem() instanceof ItemDiaper) {
                     if (diaper != null) return null;
                     Undergarment u = Undergarment.of(s);
-                    if (u == null || u.isBoosted() || u.isUnlimited()) return null;
+                    if (u == null || u.isBoosted() || u.isUnlimited() || u.isSoaked()) return null;
                     diaper = s;
                 } else if (s.getItem() instanceof ItemDiaperBooster) {
                     if (boosterType != Undergarment.BOOSTER_NONE) return null;

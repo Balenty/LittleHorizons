@@ -68,7 +68,7 @@ public class BlockDiaperPail extends BlockContainer {
     /** The Playmat or Underpad underneath stays. */
     @Override
     public boolean removedByPlayer(World world, EntityPlayer player, int x, int y, int z, boolean willHarvest) {
-        int mat = MatDecor.matAt(world, x, y, z);
+        int mat = MatDecor.takeMat(world, x, y, z);
         boolean removed = super.removedByPlayer(world, player, x, y, z, willHarvest);
         MatDecor.restore(world, x, y, z, mat);
         return removed;
@@ -76,7 +76,7 @@ public class BlockDiaperPail extends BlockContainer {
 
     @Override
     public void onBlockExploded(World world, int x, int y, int z, Explosion explosion) {
-        int mat = MatDecor.matAt(world, x, y, z);
+        int mat = MatDecor.takeMat(world, x, y, z);
         super.onBlockExploded(world, x, y, z, explosion);
         MatDecor.restore(world, x, y, z, mat);
     }
@@ -182,6 +182,7 @@ public class BlockDiaperPail extends BlockContainer {
                 world.spawnEntityInWorld(new EntityItem(world, x + 0.5D, y + 0.5D, z + 0.5D, s.copy()));
             }
         }
+        MatDecor.dropIfLeft(world, x, y, z);
         super.breakBlock(world, x, y, z, block, meta);
     }
 }

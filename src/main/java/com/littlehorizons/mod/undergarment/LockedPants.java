@@ -8,10 +8,14 @@ import java.util.WeakHashMap;
 
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.Slot;
 import net.minecraft.inventory.SlotCrafting;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.MathHelper;
+import net.minecraft.world.World;
 import net.minecraftforge.common.util.FakePlayer;
 
 import com.littlehorizons.mod.Chat;
@@ -39,6 +43,8 @@ public final class LockedPants {
 
     /** Server side: the diaper each locked player wore on the last tick. */
     private static final Map<UUID, ItemStack> LAST_DIAPER = new HashMap<UUID, ItemStack>();
+    /** Server side: the Lockable Plastic Pants each locked player wore on the last tick. */
+    private static final Map<UUID, ItemStack> LAST_PANTS = new HashMap<UUID, ItemStack>();
     /** Server side: world time of a player's last click on another player with the pants. */
     private static final Map<EntityPlayer, Long> LAST_CLICK = new WeakHashMap<EntityPlayer, Long>();
 
@@ -117,12 +123,15 @@ public final class LockedPants {
             Chat.warn(caretaker, "message.littlehorizons.lockable_pants.noslot", wearerName);
             return;
         }
+        ItemStack placedPants = held.copy();
+        placedPants.stackSize = 1;
         // Moved in Creative, too: the caretaker gets the same pair back after the change.
         held.stackSize--;
         if (held.stackSize <= 0) {
             caretaker.inventory.setInventorySlotContents(caretaker.inventory.currentItem, null);
         }
         caretaker.inventoryContainer.detectAndSendChanges();
+        LAST_PANTS.put(wearer.getUniqueID(), placedPants);
         LAST_DIAPER.put(wearer.getUniqueID(), wearer.inventory.armorInventory[LEGGINGS]);
         wearer.worldObj.playSoundAtEntity(wearer, LHSounds.CRINKLE, 1.0F, 1.2F);
         wearer.worldObj.playSoundAtEntity(wearer, "random.click", 0.6F, 1.4F);
@@ -133,9 +142,10 @@ public final class LockedPants {
 
     /** Server side: unlocks the pants and hands them to {@code receiver}. Returns false if none were worn. */
     public static boolean release(EntityPlayer wearer, EntityPlayer receiver) {
+        LAST_PANTS.remove(wearer.getUniqueID());
+        LAST_DIAPER.remove(wearer.getUniqueID());
         ItemStack pants = BaublesIntegration.takeLockablePants(wearer);
         if (pants == null) return false;
-        LAST_DIAPER.remove(wearer.getUniqueID());
         give(receiver, pants);
         wearer.worldObj.playSoundAtEntity(wearer, "random.click", 0.6F, 1.0F);
         return true;
@@ -157,19 +167,34 @@ public final class LockedPants {
         restoreAfterDeath(player);
         UUID id = player.getUniqueID();
         if (!isLocked(player)) {
-            LAST_DIAPER.remove(id);
-            return;
+            ItemStack lastPants = LAST_PANTS.get(id);
+            if (lastPants != null && isAllowed(player)) {
+                ItemStack pantsBack = takeBack(player, lastPants);
+                if (pantsBack == null && player.capabilities.isCreativeMode) pantsBack = lastPants.copy();
+                if (pantsBack != null && BaublesIntegration.putLockablePants(player, pantsBack)) {
+                    player.inventoryContainer.detectAndSendChanges();
+                    Chat.warn(player, "message.littlehorizons.lockable_pants.stuck");
+                }
+            }
+            if (!isLocked(player)) {
+                LAST_PANTS.remove(id);
+                LAST_DIAPER.remove(id);
+                return;
+            }
         }
         if (!isAllowed(player)) {
             releaseWithoutConsent(player);
             return;
+        }
+        if (!LAST_PANTS.containsKey(id)) {
+            LAST_PANTS.put(id, new ItemStack(com.littlehorizons.mod.items.LHItems.LOCKABLE_PANTS));
         }
         ItemStack worn = player.inventory.armorInventory[LEGGINGS];
         ItemStack last = LAST_DIAPER.get(id);
         if (worn == last && last != null) return;
         if (last != null && !ItemStack.areItemStacksEqual(worn, last)) {
             ItemStack back = takeBack(player, last);
-            // Creative clients move items without telling the server where they went.
+            // Creative clients can delete items via C10PacketCreativeInventoryAction without placing them anywhere.
             if (back == null && player.capabilities.isCreativeMode) back = last.copy();
             // Not found anywhere: do not make a second one out of nothing.
             if (back != null) {
@@ -187,34 +212,77 @@ public final class LockedPants {
         }
     }
 
-    /** Removes the diaper from wherever it was moved to: cursor, inventory, open container or the ground nearby. */
-    private static ItemStack takeBack(EntityPlayer player, ItemStack diaper) {
-        if (ItemStack.areItemStacksEqual(player.inventory.getItemStack(), diaper)) {
-            player.inventory.setItemStack(null);
-            return diaper;
+    private static boolean sameSingleItem(ItemStack candidate, ItemStack target) {
+        return candidate != null && target != null
+            && candidate.stackSize > 0
+            && candidate.isItemEqual(target)
+            && ItemStack.areItemStackTagsEqual(candidate, target);
+    }
+
+    /**
+     * Removes 1 matching item from wherever it was moved to: cursor, inventory, open container, ground items or nearby
+     * TileEntity inventories (such as Armor Stands or Player Interfaces).
+     */
+    private static ItemStack takeBack(EntityPlayer player, ItemStack target) {
+        ItemStack cursor = player.inventory.getItemStack();
+        if (sameSingleItem(cursor, target)) {
+            ItemStack out = cursor.splitStack(1);
+            if (cursor.stackSize <= 0) player.inventory.setItemStack(null);
+            return out;
         }
         ItemStack[] main = player.inventory.mainInventory;
         for (int i = 0; i < main.length; i++) {
-            if (ItemStack.areItemStacksEqual(main[i], diaper)) {
-                main[i] = null;
-                return diaper;
+            if (sameSingleItem(main[i], target)) {
+                ItemStack out = main[i].splitStack(1);
+                if (main[i].stackSize <= 0) main[i] = null;
+                return out;
             }
         }
         if (player.openContainer != null) {
             for (Object o : player.openContainer.inventorySlots) {
                 Slot slot = (Slot) o;
-                if (slot instanceof SlotCrafting || !ItemStack.areItemStacksEqual(slot.getStack(), diaper)) continue;
-                slot.putStack(null);
-                return diaper;
+                if (slot instanceof SlotCrafting || !sameSingleItem(slot.getStack(), target)) continue;
+                ItemStack out = slot.decrStackSize(1);
+                slot.onSlotChanged();
+                if (out != null && out.stackSize > 0) return out;
             }
         }
         List<?> items = player.worldObj
             .getEntitiesWithinAABB(EntityItem.class, player.boundingBox.expand(8.0D, 8.0D, 8.0D));
         for (Object o : items) {
             EntityItem entity = (EntityItem) o;
-            if (entity.isDead || !ItemStack.areItemStacksEqual(entity.getEntityItem(), diaper)) continue;
-            entity.setDead();
-            return diaper;
+            ItemStack ground = entity.getEntityItem();
+            if (entity.isDead || !sameSingleItem(ground, target)) continue;
+            ItemStack out = ground.splitStack(1);
+            if (ground.stackSize <= 0) entity.setDead();
+            else entity.setEntityItemStack(ground);
+            return out;
+        }
+        World world = player.worldObj;
+        int px = MathHelper.floor_double(player.posX);
+        int py = MathHelper.floor_double(player.posY);
+        int pz = MathHelper.floor_double(player.posZ);
+        for (int dx = -6; dx <= 6; dx++) {
+            for (int dy = -6; dy <= 6; dy++) {
+                for (int dz = -6; dz <= 6; dz++) {
+                    int x = px + dx;
+                    int y = py + dy;
+                    int z = pz + dz;
+                    if (y < 0 || y >= world.getHeight() || !world.blockExists(x, y, z)) continue;
+                    TileEntity te = world.getTileEntity(x, y, z);
+                    if (!(te instanceof IInventory)) continue;
+                    IInventory inv = (IInventory) te;
+                    int size = inv.getSizeInventory();
+                    for (int s = 0; s < size; s++) {
+                        ItemStack inSlot = inv.getStackInSlot(s);
+                        if (!sameSingleItem(inSlot, target)) continue;
+                        ItemStack out = inv.decrStackSize(s, 1);
+                        inv.markDirty();
+                        world.markBlockForUpdate(x, y, z);
+                        if (out != null && out.stackSize > 0) return out;
+                    }
+                }
+            }
         }
         return null;
     }
@@ -222,16 +290,19 @@ public final class LockedPants {
     /** The server has stopped. */
     public static void clear() {
         LAST_DIAPER.clear();
+        LAST_PANTS.clear();
     }
 
     public static void forget(EntityPlayer player) {
         LAST_DIAPER.remove(player.getUniqueID());
+        LAST_PANTS.remove(player.getUniqueID());
     }
 
     // ---- death -------------------------------------------------------------------------------------------------
 
     /** Before the drops: puts the pants and the diaper aside, they are worn again after the respawn. */
     public static void onDeath(EntityPlayer player) {
+        LAST_PANTS.remove(player.getUniqueID());
         ItemStack pants = BaublesIntegration.takeLockablePants(player);
         if (pants == null) return;
         LAST_DIAPER.remove(player.getUniqueID());

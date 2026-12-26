@@ -57,7 +57,8 @@ public class ItemUnderpad extends ItemBlock {
         int stain = MatDecor.stainAt(world, pad[0], pad[1], pad[2]);
         if (stain <= 0 || stack.stackSize <= 0
             || getMetadata(stack.getItemDamage()) != 0
-            || !player.canPlayerEdit(x, y, z, side, stack)) return false;
+            || !player.canPlayerEdit(x, y, z, side, stack)
+            || !player.canPlayerEdit(pad[0], pad[1], pad[2], side, stack)) return false;
         if (world.isRemote) return true; // the server swaps and syncs
         MatDecor.setStain(world, pad[0], pad[1], pad[2], 0);
         world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, "step.cloth", 0.8F, 1.0F);

@@ -81,7 +81,6 @@ public final class DiaperFactory {
     /** In loadComplete, like all other GregTech recipes of this mod. */
     public static void registerRecipes() {
         if (controller == null) return;
-        registerController();
         ItemStack pulp = ItemLookup.cellulose(1);
         ItemStack sheet = GregTechIntegration.sheet(1);
         SubstituteFluidStack glue = glue(LHConfig.diaperFactoryGlueLiters);
@@ -93,6 +92,7 @@ public final class DiaperFactory {
                 !glue.fluidStacks.isEmpty());
             return;
         }
+        registerController();
         int count = 0;
         for (DiaperType type : TYPES) {
             for (DiaperDesign design : DiaperDesign.all()) {

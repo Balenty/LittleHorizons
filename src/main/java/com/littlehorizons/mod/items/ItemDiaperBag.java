@@ -106,13 +106,36 @@ public class ItemDiaperBag extends Item {
         return -1;
     }
 
-    /** Takes the diaper from {@code slot} and puts {@code usedDiaper} back into that slot. */
-    public static ItemStack swapDiaper(ItemStack bag, int slot, ItemStack usedDiaper) {
+    /**
+     * Takes 1 diaper from {@code slot} and puts {@code usedDiaper} back into that slot (or into another free slot /
+     * {@code overflowReceiver} if the slot held an oversized stack).
+     */
+    public static ItemStack swapDiaper(ItemStack bag, int slot, ItemStack usedDiaper, EntityPlayer overflowReceiver) {
         ItemStack[] items = readContents(bag);
         if (slot < 0 || slot >= items.length || items[slot] == null) return null;
         ItemStack fresh = items[slot].copy();
         fresh.stackSize = 1;
-        items[slot] = usedDiaper;
+        if (items[slot].stackSize <= 1) {
+            items[slot] = usedDiaper;
+        } else {
+            items[slot].stackSize--;
+            if (usedDiaper != null) {
+                boolean placed = false;
+                for (int i = 0; i < items.length; i++) {
+                    if (items[i] == null) {
+                        items[i] = usedDiaper;
+                        placed = true;
+                        break;
+                    }
+                }
+                if (!placed && overflowReceiver != null) {
+                    if (overflowReceiver.inventory.getFirstEmptyStack() < 0
+                        || !overflowReceiver.inventory.addItemStackToInventory(usedDiaper)) {
+                        overflowReceiver.entityDropItem(usedDiaper, 0.5F);
+                    }
+                }
+            }
+        }
         writeContents(bag, items);
         return fresh;
     }

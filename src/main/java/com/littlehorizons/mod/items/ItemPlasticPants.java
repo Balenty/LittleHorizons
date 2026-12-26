@@ -27,7 +27,7 @@ import cpw.mods.fml.relauncher.SideOnly;
  * Prevents all accident leakage (no Urine Puddles and no Feces drops) whether wearing a diaper or not.
  */
 @Optional.InterfaceList({ @Optional.Interface(iface = "baubles.api.IBauble", modid = "Baubles"),
-    @Optional.Interface(iface = "baubles.api.expanded.IBaubleExpanded", modid = "Baubles") })
+    @Optional.Interface(iface = "baubles.api.expanded.IBaubleExpanded", modid = "Baubles|Expanded") })
 public class ItemPlasticPants extends Item implements IBauble, IBaubleExpanded {
 
     public ItemPlasticPants() {
@@ -44,7 +44,7 @@ public class ItemPlasticPants extends Item implements IBauble, IBaubleExpanded {
             Chat.warn(player, "message.littlehorizons.pacifier.nobaubles");
             return stack;
         }
-        if (BaublesIntegration.tryEquipPacifier(player, stack)) {
+        if (!BaublesIntegration.isWearingPlasticPants(player) && BaublesIntegration.tryEquipPacifier(player, stack)) {
             world.playSoundAtEntity(player, "littlehorizons:crinkle", 0.5F, 1.25F);
             Chat.flavor(player, "message.littlehorizons.plastic_pants.equip");
             if (!player.capabilities.isCreativeMode) stack.stackSize--;
@@ -71,7 +71,7 @@ public class ItemPlasticPants extends Item implements IBauble, IBaubleExpanded {
     }
 
     @Override
-    @Optional.Method(modid = "Baubles")
+    @Optional.Method(modid = "Baubles|Expanded")
     public String[] getBaubleTypes(ItemStack itemstack) {
         return new String[] { BaubleExpandedSlots.beltType };
     }
@@ -91,7 +91,7 @@ public class ItemPlasticPants extends Item implements IBauble, IBaubleExpanded {
     @Override
     @Optional.Method(modid = "Baubles")
     public boolean canEquip(ItemStack itemstack, EntityLivingBase player) {
-        return true;
+        return !(player instanceof EntityPlayer) || !BaublesIntegration.isWearingPlasticPants((EntityPlayer) player);
     }
 
     @Override

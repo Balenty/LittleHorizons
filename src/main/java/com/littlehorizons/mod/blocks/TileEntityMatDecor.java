@@ -1,10 +1,12 @@
 package com.littlehorizons.mod.blocks;
 
+import net.minecraft.block.Block;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.Packet;
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.world.World;
 
 /**
  * Decoration and furniture that can stand on a Playmat or Underpad: Plushie, Toy Blocks, Nightlight, High Chair,
@@ -20,6 +22,13 @@ public abstract class TileEntityMatDecor extends TileEntity {
     @Override
     public boolean canUpdate() {
         return false;
+    }
+
+    /** Keep the stored mat and block state when metadata changes (e.g. opening a Playpen Gate or wrenching a Rail). */
+    @Override
+    public boolean shouldRefresh(Block oldBlock, Block newBlock, int oldMeta, int newMeta, World world, int x, int y,
+        int z) {
+        return oldBlock != newBlock || !newBlock.hasTileEntity(newMeta);
     }
 
     @Override

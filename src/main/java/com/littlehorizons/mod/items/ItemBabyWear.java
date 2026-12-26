@@ -29,7 +29,7 @@ import cpw.mods.fml.relauncher.SideOnly;
  * Baubles slot like the {@link ItemOnesie}. The worn models are in client/model/ModelClothes.
  */
 @Optional.InterfaceList({ @Optional.Interface(iface = "baubles.api.IBauble", modid = "Baubles"),
-    @Optional.Interface(iface = "baubles.api.expanded.IBaubleExpanded", modid = "Baubles") })
+    @Optional.Interface(iface = "baubles.api.expanded.IBaubleExpanded", modid = "Baubles|Expanded") })
 public class ItemBabyWear extends Item implements IBauble, IBaubleExpanded {
 
     private final String key;
@@ -97,8 +97,14 @@ public class ItemBabyWear extends Item implements IBauble, IBaubleExpanded {
         }
         ItemStack result = stack;
         if (worn >= 0) {
-            result = BaublesIntegration.swapWorn(player, stack);
-            if (result == null) return stack;
+            ItemStack old = BaublesIntegration.swapWorn(player, stack);
+            if (old == null) return stack;
+            if (stack.stackSize <= 1) {
+                result = old;
+            } else {
+                stack.stackSize--;
+                if (!player.inventory.addItemStackToInventory(old)) player.entityDropItem(old, 0.5F);
+            }
         } else if (BaublesIntegration.tryEquipPacifier(player, stack)) {
             if (!player.capabilities.isCreativeMode) stack.stackSize--;
         } else {
@@ -120,7 +126,7 @@ public class ItemBabyWear extends Item implements IBauble, IBaubleExpanded {
     }
 
     @Override
-    @Optional.Method(modid = "Baubles")
+    @Optional.Method(modid = "Baubles|Expanded")
     public String[] getBaubleTypes(ItemStack itemstack) {
         return new String[] { slotType };
     }

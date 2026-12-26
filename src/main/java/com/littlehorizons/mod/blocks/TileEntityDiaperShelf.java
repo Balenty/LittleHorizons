@@ -1,5 +1,6 @@
 package com.littlehorizons.mod.blocks;
 
+import net.minecraft.block.Block;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
@@ -12,6 +13,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.world.World;
 
 import com.littlehorizons.mod.items.ItemBabyPowderTin;
 import com.littlehorizons.mod.items.ItemCleaningTool;
@@ -45,6 +47,12 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
     @Override
     public boolean canUpdate() {
         return false;
+    }
+
+    @Override
+    public boolean shouldRefresh(Block oldBlock, Block newBlock, int oldMeta, int newMeta, World world, int x, int y,
+        int z) {
+        return oldBlock != newBlock;
     }
 
     /** Strips formatting codes and control characters and limits the length of a shelf label. */
@@ -191,8 +199,8 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
     /** Inserts as many items from {@code stack} as fit into {@code preferredSlot} (or matching/empty slot). */
     public int insert(ItemStack stack, int preferredSlot) {
         if (!isItemAllowed(stack) || stack.stackSize <= 0) return 0;
+        reconcileViews();
         if (isPack(stack)) {
-            reconcileViews();
             return insertPacks(stack, preferredSlot);
         }
         int cap = MAX_PER_SLOT;
@@ -234,6 +242,7 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
 
     /** Extracts up to {@code amount} items strictly from {@code slot} (Storage Drawers 2x2 behavior). */
     public ItemStack extractFromSlot(int slot, int amount) {
+        reconcileViews();
         if (slot < 0 || slot >= SLOTS || counts[slot] <= 0 || templates[slot] == null || amount <= 0) return null;
         int take = Math.min(amount, counts[slot]);
         ItemStack out = templates[slot].copy();
@@ -248,6 +257,7 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
      * Inserts all matching items from the player's inventory into compartments with the same item (double right-click).
      */
     public int insertAllMatching(EntityPlayer player) {
+        reconcileViews();
         int total = 0;
         for (int invSlot = 0; invSlot < player.inventory.mainInventory.length; invSlot++) {
             ItemStack s = player.inventory.mainInventory[invSlot];
@@ -282,6 +292,7 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
 
     /** Extracts 1 item from {@code slot}, or from the first non-empty slot if that slot is empty. */
     public ItemStack extractOne(int slot) {
+        reconcileViews();
         int s = (slot >= 0 && slot < SLOTS && counts[slot] > 0) ? slot : -1;
         if (s < 0) {
             for (int i = 0; i < SLOTS; i++) {
@@ -301,6 +312,7 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
     }
 
     public boolean hasItem(Item item) {
+        reconcileViews();
         for (int i = 0; i < SLOTS; i++) {
             if (counts[i] > 0 && templates[i] != null && templates[i].getItem() == item) return true;
         }
@@ -314,6 +326,7 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
 
     /** True if a Rash Cream ({@code cream}) or a Baby Powder Bottle with at least one use is stored here. */
     public boolean hasCareUse(boolean cream) {
+        reconcileViews();
         for (int i = 0; i < SLOTS; i++) {
             if (counts[i] > 0 && usesOf(templates[i], cream) > 0) return true;
         }
@@ -365,6 +378,7 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
     }
 
     public boolean consumeOne(Item item) {
+        reconcileViews();
         for (int i = 0; i < SLOTS; i++) {
             if (counts[i] > 0 && templates[i] != null && templates[i].getItem() == item) {
                 counts[i]--;
@@ -634,6 +648,7 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
 
     private void sync() {
         markDirty();
+        clearViews();
         if (worldObj != null) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
     }
 

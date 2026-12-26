@@ -34,7 +34,7 @@ import cpw.mods.fml.relauncher.SideOnly;
  * color.
  */
 @Optional.InterfaceList({ @Optional.Interface(iface = "baubles.api.IBauble", modid = "Baubles"),
-    @Optional.Interface(iface = "baubles.api.expanded.IBaubleExpanded", modid = "Baubles") })
+    @Optional.Interface(iface = "baubles.api.expanded.IBaubleExpanded", modid = "Baubles|Expanded") })
 public class ItemPacifier extends Item implements IBauble, IBaubleExpanded {
 
     /** 16 standard Minecraft color keys (matching wool/dye meta order: 0 = White .. 15 = Black). */
@@ -129,8 +129,21 @@ public class ItemPacifier extends Item implements IBauble, IBaubleExpanded {
             Chat.warn(player, "message.littlehorizons.pacifier.nobaubles");
             return stack;
         }
+        if (BaublesIntegration.isWearingPacifier(player)) {
+            int worn = BaublesIntegration.getWornPacifierMeta(player);
+            if (worn == stack.getItemDamage()) {
+                Chat.warn(player, "message.littlehorizons.pacifier.noslot");
+                return stack;
+            }
+            ItemStack old = BaublesIntegration.swapWorn(player, stack);
+            if (old == null) return stack;
+            Chat.flavor(player, "message.littlehorizons.pacifier.equip");
+            if (stack.stackSize <= 1) return old;
+            stack.stackSize--;
+            if (!player.inventory.addItemStackToInventory(old)) player.entityDropItem(old, 0.5F);
+            return stack;
+        }
         if (BaublesIntegration.tryEquipPacifier(player, stack)) {
-            world.playSoundAtEntity(player, "random.pop", 0.5F, 1.3F);
             Chat.flavor(player, "message.littlehorizons.pacifier.equip");
             if (!player.capabilities.isCreativeMode) stack.stackSize--;
         } else {
@@ -146,7 +159,7 @@ public class ItemPacifier extends Item implements IBauble, IBaubleExpanded {
     }
 
     @Override
-    @Optional.Method(modid = "Baubles")
+    @Optional.Method(modid = "Baubles|Expanded")
     public String[] getBaubleTypes(ItemStack itemstack) {
         return new String[] { BaubleExpandedSlots.headType, BaubleExpandedSlots.amuletType };
     }
@@ -177,7 +190,7 @@ public class ItemPacifier extends Item implements IBauble, IBaubleExpanded {
     @Override
     @Optional.Method(modid = "Baubles")
     public boolean canEquip(ItemStack itemstack, EntityLivingBase entity) {
-        return true;
+        return !(entity instanceof EntityPlayer) || !BaublesIntegration.isWearingPacifier((EntityPlayer) entity);
     }
 
     @Override

@@ -31,7 +31,7 @@ import cpw.mods.fml.relauncher.SideOnly;
  * is the {@link OnesieDesign}; the worn model is client/model/ModelOnesie.
  */
 @Optional.InterfaceList({ @Optional.Interface(iface = "baubles.api.IBauble", modid = "Baubles"),
-    @Optional.Interface(iface = "baubles.api.expanded.IBaubleExpanded", modid = "Baubles") })
+    @Optional.Interface(iface = "baubles.api.expanded.IBaubleExpanded", modid = "Baubles|Expanded") })
 public class ItemOnesie extends Item implements IBauble, IBaubleExpanded {
 
     @SideOnly(Side.CLIENT)
@@ -94,7 +94,10 @@ public class ItemOnesie extends Item implements IBauble, IBaubleExpanded {
             if (old == null) return stack;
             world.playSoundAtEntity(player, "step.cloth", 0.7F, 1.2F);
             Chat.flavor(player, "message.littlehorizons.onesie.equip");
-            return old;
+            if (stack.stackSize <= 1) return old;
+            stack.stackSize--;
+            if (!player.inventory.addItemStackToInventory(old)) player.entityDropItem(old, 0.5F);
+            return stack;
         }
         if (BaublesIntegration.tryEquipPacifier(player, stack)) {
             world.playSoundAtEntity(player, "step.cloth", 0.7F, 1.2F);
@@ -129,7 +132,7 @@ public class ItemOnesie extends Item implements IBauble, IBaubleExpanded {
 
     /** GTNH has no Body slot, but Charm slots, which also covers its Universal slot. */
     @Override
-    @Optional.Method(modid = "Baubles")
+    @Optional.Method(modid = "Baubles|Expanded")
     public String[] getBaubleTypes(ItemStack itemstack) {
         return new String[] { BaubleExpandedSlots.bodyType, BaubleExpandedSlots.charmType };
     }

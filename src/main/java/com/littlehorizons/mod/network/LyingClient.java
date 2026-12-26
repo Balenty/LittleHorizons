@@ -22,6 +22,10 @@ public final class LyingClient {
         }
     }
 
+    public static void clear() {
+        LYING.clear();
+    }
+
     /** Facing 0-3, or -1 if the entity is not lying on a table. */
     public static int facingOf(int entityId) {
         long[] entry = LYING.get(entityId);

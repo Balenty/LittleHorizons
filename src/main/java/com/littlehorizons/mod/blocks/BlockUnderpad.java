@@ -25,7 +25,7 @@ public class BlockUnderpad extends Block {
     private IIcon[] icons;
 
     public BlockUnderpad() {
-        super(Material.cloth);
+        super(Material.carpet);
         setBlockName(LittleHorizonsMod.MODID + ".underpad");
         setHardness(0.2F);
         setResistance(1.0F);

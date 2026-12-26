@@ -76,7 +76,7 @@ public class MessageSetSettings implements IMessage {
             s.enabled = m.enabled;
             s.control = clamp(m.control, 0.0, 1.0);
             s.interval = (int) clamp(m.interval, MetabolismSettings.MIN_INTERVAL, MetabolismSettings.MAX_INTERVAL);
-            s.controlDecay = clamp(m.controlDecay, -1.0, 0.0);
+            s.controlDecay = clamp(m.controlDecay, -0.01, 0.0);
             s.intervalDecay = clamp(m.intervalDecay, 0.0, 1.0);
             s.intensity = clamp(m.intensity, 0.0, 1.0);
             s.resetState(); // restart the state machine with the new settings, like the command

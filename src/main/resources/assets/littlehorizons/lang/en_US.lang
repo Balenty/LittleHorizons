@@ -269,7 +269,7 @@ message.littlehorizons.wipes.cleaned=Fresh and clean! The soiled-pants slowdown 
 message.littlehorizons.wipes.nothing=You're already clean! Keep these handy for the Changing Table.
 
 item.littlehorizons.rash_cream.name=Diaper Rash Cream
-tooltip.littlehorizons.cream=Right-click while wearing a diaper: heals 2 hearts & blocks rash for %d min.
+tooltip.littlehorizons.cream=Right-click while wearing a diaper: heals 2 hearts, Regeneration I (5s) & blocks rash for %d min.
 message.littlehorizons.cream.nodiaper=You need to be wearing a diaper to apply Diaper Rash Cream.
 message.littlehorizons.cream.used=Soothing! Protected from diaper rash for %d minutes.
 
@@ -651,7 +651,7 @@ achievement.littlehorizons.cheers.desc=Drink from a Baby Bottle
 achievement.littlehorizons.taste_tester=Taste Tester
 achievement.littlehorizons.taste_tester.desc=Try all 13 drinks
 achievement.littlehorizons.best_seat=Best Seat in the House
-achievement.littlehorizons.best_seat.desc=Drink from a Baby Bottle in a High Chair
+achievement.littlehorizons.best_seat.desc=Drink from a Baby Bottle or eat from a Baby Bowl in a High Chair
 achievement.littlehorizons.mute_button=Mute Button
 achievement.littlehorizons.mute_button.desc=Put on a Pacifier
 achievement.littlehorizons.beep_beep=Beep Beep!

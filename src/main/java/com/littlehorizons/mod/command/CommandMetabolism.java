@@ -309,7 +309,7 @@ public class CommandMetabolism extends CommandBase {
             } else if (name.equalsIgnoreCase("control")) {
                 s.control = parse(name, raw, 0.0, 1.0);
             } else if (name.equalsIgnoreCase("controlDecay")) {
-                s.controlDecay = parse(name, raw, -1.0, 0.0);
+                s.controlDecay = parse(name, raw, -0.01, 0.0);
             } else if (name.equalsIgnoreCase("intervalDecay")) {
                 s.intervalDecay = parse(name, raw, 0.0, 1.0);
             } else if (name.equalsIgnoreCase("intensity")) {

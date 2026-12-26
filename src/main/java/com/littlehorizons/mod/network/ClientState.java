@@ -8,4 +8,9 @@ public final class ClientState {
     public static volatile long rashStingUntilMs;
 
     private ClientState() {}
+
+    public static void clear() {
+        latest = null;
+        rashStingUntilMs = 0L;
+    }
 }

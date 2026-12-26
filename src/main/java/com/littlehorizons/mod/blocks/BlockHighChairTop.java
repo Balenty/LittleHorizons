@@ -96,6 +96,11 @@ public class BlockHighChairTop extends Block {
     }
 
     @Override
+    public int getMobilityFlag() {
+        return 2;
+    }
+
+    @Override
     public Item getItemDropped(int meta, Random random, int fortune) {
         return null;
     }

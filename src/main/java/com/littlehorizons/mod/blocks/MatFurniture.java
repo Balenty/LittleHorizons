@@ -55,11 +55,10 @@ public final class MatFurniture {
 
         int mat = MatDecor.freeMat(world, x, y, z);
         int otherMat = MatDecor.freeMat(world, ox, y, oz);
-        if (mat >= 0) {
-            // Without a mat the client has already checked this, see ItemBlock.func_150936_a.
-            AxisAlignedBB box = block.getCollisionBoundingBoxFromPool(world, x, y, z);
-            if (box != null && !world.checkNoEntityCollision(box)) return false;
-        }
+        AxisAlignedBB box = block.getCollisionBoundingBoxFromPool(world, x, y, z);
+        if (box != null && !world.checkNoEntityCollision(box)) return false;
+        AxisAlignedBB otherBox = block.getCollisionBoundingBoxFromPool(world, ox, y, oz);
+        if (otherBox != null && !world.checkNoEntityCollision(otherBox)) return false;
         if (!world.setBlock(x, y, z, block, clickedMeta, 3)) return false;
         if (!world.setBlock(ox, y, oz, block, otherMeta, 3)) {
             clear(world, x, y, z, mat, 3);
@@ -121,14 +120,14 @@ public final class MatFurniture {
 
     /** Removes the furniture on purpose. The client only predicts the half that was hit, the server sends the rest. */
     static boolean remove(World world, Block block, int x, int y, int z, boolean drop) {
-        int mat = MatDecor.matAt(world, x, y, z);
+        int mat = MatDecor.takeMat(world, x, y, z);
         if (world.isRemote) return clear(world, x, y, z, mat, 3);
         int variant = variantAt(world, x, y, z);
         int[] other = otherHalf(world, block, x, y, z);
         // Both halves go before any neighbor hears about it.
         boolean removed;
         if (other != null) {
-            int otherMat = MatDecor.matAt(world, other[0], y, other[1]);
+            int otherMat = MatDecor.takeMat(world, other[0], y, other[1]);
             removed = clear(world, x, y, z, mat, 2);
             clear(world, other[0], y, other[1], otherMat, 2);
             world.notifyBlocksOfNeighborChange(other[0], y, other[1], block);
@@ -145,7 +144,7 @@ public final class MatFurniture {
      * hit the mat that the other half leaves behind; if it misses the other half, that one follows a tick later.
      */
     static void explode(World world, Block block, int x, int y, int z) {
-        int mat = MatDecor.matAt(world, x, y, z);
+        int mat = MatDecor.takeMat(world, x, y, z);
         if (!world.isRemote) {
             TileEntity te = world.getTileEntity(x, y, z);
             boolean dropped = te instanceof TileEntityMatFurniture && ((TileEntityMatFurniture) te).itemDropped;

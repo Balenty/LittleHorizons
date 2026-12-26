@@ -24,7 +24,14 @@ public abstract class MixinFurnaceRecipes {
         if (stack == null || !(stack.getItem() instanceof ItemDiaper)) return;
         Undergarment u = Undergarment.of(stack);
         if (u != null && u.isSoaked() && !u.type().plastic) {
-            cir.setReturnValue(Undergarment.createClean(u.type(), u.design()));
+            ItemStack dried = stack.copy();
+            dried.stackSize = 1;
+            Undergarment out = Undergarment.of(dried);
+            if (out != null) {
+                out.setSoaked(false);
+                out.setBoosterType(Undergarment.BOOSTER_NONE);
+            }
+            cir.setReturnValue(dried);
         }
     }
 }

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -85,7 +86,7 @@ public class BlockPlushie extends BlockContainer {
     @Override
     public void onBlockPlacedBy(World world, int x, int y, int z, EntityLivingBase placer, ItemStack stack) {
         int facing = MathHelper.floor_double(placer.rotationYaw * 4.0F / 360.0F + 2.5D) & 3;
-        int variant = stack.getItemDamage() % VARIANTS.length;
+        int variant = Math.floorMod(stack.getItemDamage(), VARIANTS.length);
         world.setBlockMetadataWithNotify(x, y, z, variant, 2);
         TileEntity te = world.getTileEntity(x, y, z);
         if (te instanceof TileEntityPlushie) {
@@ -99,7 +100,7 @@ public class BlockPlushie extends BlockContainer {
 
     private static int variantAt(World world, int x, int y, int z) {
         TileEntity te = world.getTileEntity(x, y, z);
-        return te instanceof TileEntityPlushie ? (((TileEntityPlushie) te).variant % VARIANTS.length) : 0;
+        return te instanceof TileEntityPlushie ? Math.floorMod(((TileEntityPlushie) te).variant, VARIANTS.length) : 0;
     }
 
     @Override
@@ -109,20 +110,20 @@ public class BlockPlushie extends BlockContainer {
 
     @Override
     public int damageDropped(int meta) {
-        return meta % VARIANTS.length;
+        return Math.floorMod(meta, VARIANTS.length);
     }
 
     @Override
     public ArrayList<ItemStack> getDrops(World world, int x, int y, int z, int meta, int fortune) {
         TileEntity te = world.getTileEntity(x, y, z);
         int variant = te instanceof TileEntityPlushie ? ((TileEntityPlushie) te).variant : meta;
-        return super.getDrops(world, x, y, z, variant % VARIANTS.length, fortune);
+        return super.getDrops(world, x, y, z, Math.floorMod(variant, VARIANTS.length), fortune);
     }
 
     @Override
     public boolean removedByPlayer(World world, EntityPlayer player, int x, int y, int z, boolean willHarvest) {
         if (willHarvest) return true; // removed in harvestBlock, the drops still need the tile entity
-        int mat = MatDecor.matAt(world, x, y, z);
+        int mat = MatDecor.takeMat(world, x, y, z);
         boolean removed = super.removedByPlayer(world, player, x, y, z, false);
         MatDecor.restore(world, x, y, z, mat);
         return removed;
@@ -132,7 +133,7 @@ public class BlockPlushie extends BlockContainer {
     public void harvestBlock(World world, EntityPlayer player, int x, int y, int z, int meta) {
         super.harvestBlock(world, player, x, y, z, meta);
         if (world.getBlock(x, y, z) != this) return; // already removed by the caller
-        int mat = MatDecor.matAt(world, x, y, z);
+        int mat = MatDecor.takeMat(world, x, y, z);
         world.setBlockToAir(x, y, z);
         MatDecor.restore(world, x, y, z, mat);
     }
@@ -145,10 +146,16 @@ public class BlockPlushie extends BlockContainer {
 
     @Override
     public void onBlockExploded(World world, int x, int y, int z, Explosion explosion) {
-        dropBlockAsItem(world, x, y, z, world.getBlockMetadata(x, y, z), 0);
-        int mat = MatDecor.matAt(world, x, y, z);
+        dropBlockAsItem(world, x, y, z, variantAt(world, x, y, z), 0);
+        int mat = MatDecor.takeMat(world, x, y, z);
         super.onBlockExploded(world, x, y, z, explosion);
         MatDecor.restore(world, x, y, z, mat);
+    }
+
+    @Override
+    public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
+        MatDecor.dropIfLeft(world, x, y, z);
+        super.breakBlock(world, x, y, z, block, meta);
     }
 
     @Override

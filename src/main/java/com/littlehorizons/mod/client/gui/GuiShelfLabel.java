@@ -26,6 +26,7 @@ public class GuiShelfLabel extends GuiScreen {
     private final int z;
     private final String initial;
     private GuiTextField field;
+    private boolean sent;
 
     public GuiShelfLabel(int x, int y, int z, String initial) {
         this.x = x;
@@ -55,6 +56,7 @@ public class GuiShelfLabel extends GuiScreen {
     @Override
     public void onGuiClosed() {
         Keyboard.enableRepeatEvents(false);
+        if (!sent) NetworkHandler.CHANNEL.sendToServer(MessageShelfLabel.cancel(x, y, z));
     }
 
     @Override
@@ -89,6 +91,7 @@ public class GuiShelfLabel extends GuiScreen {
     }
 
     private void save() {
+        sent = true;
         NetworkHandler.CHANNEL.sendToServer(new MessageShelfLabel(x, y, z, field.getText()));
         mc.displayGuiScreen(null);
     }

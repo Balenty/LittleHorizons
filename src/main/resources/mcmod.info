@@ -13,9 +13,9 @@
 		"logoFile": "",
 		"screenshots": [],
 		"parent": "",
-		"requiredMods": [],
-		"dependencies": [],
+		"requiredMods": ["gregtech", "Baubles|Expanded", "harvestcraft", "Natura", "TConstruct", "miscutils"],
+		"dependencies": ["gregtech", "Baubles|Expanded", "harvestcraft", "Natura", "TConstruct", "miscutils", "betterquesting"],
 		"dependants": [],
-		"useDependencyInformation": false
+		"useDependencyInformation": true
 	}]
 }

@@ -138,21 +138,34 @@ public final class BaublesIntegration {
     public static boolean putLockablePants(EntityPlayer player, ItemStack pants) {
         IInventory inv = getBaubles(player);
         if (inv == null || pants == null || !(pants.getItem() instanceof ItemLockablePants)) return false;
-        try {
-            Class<?> slots = Class.forName("baubles.api.expanded.BaubleExpandedSlots");
-            Method slotType = slots.getMethod("getSlotType", int.class);
-            Object belt = slots.getField("beltType")
-                .get(null);
-            for (int i = 0; i < inv.getSizeInventory(); i++) {
-                if (inv.getStackInSlot(i) != null || !belt.equals(slotType.invoke(null, i))) continue;
-                ItemStack one = pants.copy();
-                one.stackSize = 1;
-                inv.setInventorySlotContents(i, one);
-                inv.markDirty();
-                return true;
+        if (isWearingPlasticPants(player)) return false;
+        if (Loader.isModLoaded("Baubles|Expanded")) {
+            try {
+                Class<?> slots = Class.forName("baubles.api.expanded.BaubleExpandedSlots");
+                Method slotType = slots.getMethod("getSlotType", int.class);
+                Object belt = slots.getField("beltType")
+                    .get(null);
+                for (int i = 0; i < inv.getSizeInventory(); i++) {
+                    if (inv.getStackInSlot(i) != null || !belt.equals(slotType.invoke(null, i))) continue;
+                    ItemStack one = pants.copy();
+                    one.stackSize = 1;
+                    inv.setInventorySlotContents(i, one);
+                    inv.markDirty();
+                    return true;
+                }
+                return false;
+            } catch (Exception e) {
+                FMLLog.warning("[LittleHorizons] Could not look up the Baubles Belt slot: %s", e);
+                return false;
             }
-        } catch (Exception e) {
-            FMLLog.warning("[LittleHorizons] Could not look up the Baubles Belt slot: %s", e);
+        }
+        // Standard Baubles fallback: slot 3 is the Belt slot.
+        if (inv.getSizeInventory() > 3 && inv.getStackInSlot(3) == null) {
+            ItemStack one = pants.copy();
+            one.stackSize = 1;
+            inv.setInventorySlotContents(3, one);
+            inv.markDirty();
+            return true;
         }
         return false;
     }
@@ -204,7 +217,9 @@ public final class BaublesIntegration {
         for (int i = 0; i < inv.getSizeInventory(); i++) {
             ItemStack worn = inv.getStackInSlot(i);
             if (worn == null || worn.getItem() != stack.getItem()) continue;
-            inv.setInventorySlotContents(i, stack.copy());
+            ItemStack one = stack.copy();
+            one.stackSize = 1;
+            inv.setInventorySlotContents(i, one);
             inv.markDirty();
             return worn;
         }

@@ -115,7 +115,13 @@ public class ItemDiaper extends ItemArmor implements ISpecialArmor {
             }
             return stack;
         }
-        return super.onItemRightClick(stack, world, player);
+        if (player.inventory.armorInventory[1] == null && stack.stackSize > 0) {
+            ItemStack one = stack.copy();
+            one.stackSize = 1;
+            player.inventory.armorInventory[1] = one;
+            stack.stackSize--;
+        }
+        return stack;
     }
 
     @Override
@@ -148,6 +154,15 @@ public class ItemDiaper extends ItemArmor implements ISpecialArmor {
         if (!world.isRemote && stack != null) {
             Undergarment u = Undergarment.of(stack);
             if (u != null) u.ensureCanonical();
+            if (stack.stackSize > 1) {
+                ItemStack extra = stack.splitStack(stack.stackSize - 1);
+                spread(extra, player);
+                if (extra.stackSize > 0 && (player.inventory.getFirstEmptyStack() < 0
+                    || !player.inventory.addItemStackToInventory(extra))) {
+                    player.entityDropItem(extra, 0.5F);
+                }
+                player.inventoryContainer.detectAndSendChanges();
+            }
         }
     }
 

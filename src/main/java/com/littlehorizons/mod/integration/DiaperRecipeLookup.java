@@ -61,8 +61,8 @@ public final class DiaperRecipeLookup {
         }
     }
 
-    /** A single-block Centrifuge has 9 output slots and silently drops what does not fit: 1 diaper + 8 stacks. */
-    private static final int MAX_FECES = 8 * 64;
+    /** A single-block Centrifuge has 6 output slots and silently drops what does not fit: 1 diaper + 5 stacks. */
+    private static final int MAX_FECES = 5 * 64;
     /** Tank of a single-block LV / MV Centrifuge; a bigger batch could never be output there. */
     private static final int LV_TANK = 16000;
     private static final int MV_TANK = 32000;

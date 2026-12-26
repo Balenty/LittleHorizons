@@ -2,6 +2,7 @@ package com.littlehorizons.mod.blocks;
 
 import java.util.List;
 
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -59,13 +60,13 @@ public class BlockToyBlocks extends BlockContainer {
 
     @Override
     public int damageDropped(int meta) {
-        return meta % VARIANTS.length;
+        return Math.floorMod(meta, VARIANTS.length);
     }
 
     /** The Playmat or Underpad underneath stays. */
     @Override
     public boolean removedByPlayer(World world, EntityPlayer player, int x, int y, int z, boolean willHarvest) {
-        int mat = MatDecor.matAt(world, x, y, z);
+        int mat = MatDecor.takeMat(world, x, y, z);
         boolean removed = super.removedByPlayer(world, player, x, y, z, willHarvest);
         MatDecor.restore(world, x, y, z, mat);
         return removed;
@@ -73,9 +74,15 @@ public class BlockToyBlocks extends BlockContainer {
 
     @Override
     public void onBlockExploded(World world, int x, int y, int z, Explosion explosion) {
-        int mat = MatDecor.matAt(world, x, y, z);
+        int mat = MatDecor.takeMat(world, x, y, z);
         super.onBlockExploded(world, x, y, z, explosion);
         MatDecor.restore(world, x, y, z, mat);
+    }
+
+    @Override
+    public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
+        MatDecor.dropIfLeft(world, x, y, z);
+        super.breakBlock(world, x, y, z, block, meta);
     }
 
     @Override

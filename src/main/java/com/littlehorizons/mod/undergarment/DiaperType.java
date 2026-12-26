@@ -164,11 +164,11 @@ public enum DiaperType {
     }
 
     public int centrifugeCellulose() {
-        if (this == PULL_UP) return LHConfig.centrifugePullUpCellulose;
+        if (!plastic || isVoid()) return 0;
         if (isSap()) return materialFactor() * LHConfig.centrifugeSapCellulose;
         if (isNight()) return materialFactor() * LHConfig.centrifugeNightCellulose;
         if (isNano()) return materialFactor() * LHConfig.centrifugeNanoCellulose;
-        return materialFactor() * (plastic ? LHConfig.centrifugePlasticCellulose : LHConfig.centrifugeClothCellulose);
+        return materialFactor() * LHConfig.centrifugePlasticCellulose;
     }
 
     /** Thin Polyethylene Sheets from the Centrifuge, 0 for cloth and the Void Diaper. */

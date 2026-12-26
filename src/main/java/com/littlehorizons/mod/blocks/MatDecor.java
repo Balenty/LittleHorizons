@@ -1,12 +1,14 @@
 package com.littlehorizons.mod.blocks;
 
 import net.minecraft.block.Block;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.MathHelper;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
@@ -31,6 +33,27 @@ public final class MatDecor {
     public static int matAt(IBlockAccess world, int x, int y, int z) {
         TileEntity te = world.getTileEntity(x, y, z);
         return te instanceof TileEntityMatDecor ? ((TileEntityMatDecor) te).mat : -1;
+    }
+
+    /** Reads and clears the mat stored in the TileEntity before deliberate block removal. */
+    public static int takeMat(IBlockAccess world, int x, int y, int z) {
+        TileEntity te = world.getTileEntity(x, y, z);
+        if (!(te instanceof TileEntityMatDecor)) return -1;
+        TileEntityMatDecor decor = (TileEntityMatDecor) te;
+        int mat = decor.mat;
+        decor.mat = -1;
+        return mat;
+    }
+
+    /** Drops any unclaimed mat when the block is broken without {@code removedByPlayer} or {@code onBlockExploded}. */
+    public static void dropIfLeft(World world, int x, int y, int z) {
+        int mat = takeMat(world, x, y, z);
+        if (mat < 0 || world.isRemote) return;
+        if (mat < UNDERPAD) {
+            LHBlocks.PLAYMAT.dropBlockAsItem(world, x, y, z, mat, 0);
+        } else {
+            LHBlocks.UNDERPAD.dropBlockAsItem(world, x, y, z, mat - UNDERPAD, 0);
+        }
     }
 
     /** True if a Playmat (not an Underpad) lies here, with or without decoration on it. */
@@ -73,9 +96,16 @@ public final class MatDecor {
         return block == LHBlocks.UNDERPAD ? UNDERPAD + stainAt(world, x, y, z) : -1;
     }
 
-    /** Puts a mat here, replacing what is there. An Underpad without solid ground becomes an item. */
+    /** Puts a mat here, replacing what is there. A mat without support becomes an item. */
     static boolean lay(World world, int x, int y, int z, int mat, int flags) {
-        if (mat < UNDERPAD) return world.setBlock(x, y, z, LHBlocks.PLAYMAT, mat, flags);
+        if (mat < UNDERPAD) {
+            if (LHBlocks.PLAYMAT.canBlockStay(world, x, y, z)) {
+                return world.setBlock(x, y, z, LHBlocks.PLAYMAT, mat, flags);
+            }
+            boolean removed = world.setBlock(x, y, z, Blocks.air, 0, flags);
+            if (!world.isRemote) LHBlocks.PLAYMAT.dropBlockAsItem(world, x, y, z, mat, 0);
+            return removed;
+        }
         int stain = mat - UNDERPAD;
         if (LHBlocks.UNDERPAD.canBlockStay(world, x, y, z)) {
             return world.setBlock(x, y, z, LHBlocks.UNDERPAD, stain, flags);
@@ -90,12 +120,28 @@ public final class MatDecor {
         if (mat >= 0 && world.isAirBlock(x, y, z)) lay(world, x, y, z, mat, 3);
     }
 
+    private static AxisAlignedBB plannedCollisionBox(Block decor, EntityLivingBase placer, World world, int x, int y,
+        int z) {
+        if (decor == LHBlocks.PLAYPEN_GATE) {
+            int direction = MathHelper.floor_double(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
+            boolean alongZ = (direction & 1) != 0;
+            return AxisAlignedBB.getBoundingBox(
+                x + (alongZ ? 0.4D : 0.0D),
+                y,
+                z + (alongZ ? 0.0D : 0.4D),
+                x + (alongZ ? 0.6D : 1.0D),
+                y + BlockPlaypenRail.COLLISION_HEIGHT,
+                z + (alongZ ? 1.0D : 0.6D));
+        }
+        return decor.getCollisionBoundingBoxFromPool(world, x, y, z);
+    }
+
     /** Places the decoration into the block of a mat and keeps the mat. */
     static boolean place(ItemBlock item, Block decor, ItemStack stack, EntityPlayer player, World world, int x, int y,
         int z, int side, float hitX, float hitY, float hitZ) {
         if (stack.stackSize <= 0 || !player.canPlayerEdit(x, y, z, side, stack)) return false;
         if (decor == LHBlocks.HIGH_CHAIR && !BlockHighChair.hasRoomAbove(world, x, y, z)) return false;
-        AxisAlignedBB box = decor.getCollisionBoundingBoxFromPool(world, x, y, z);
+        AxisAlignedBB box = plannedCollisionBox(decor, player, world, x, y, z);
         if (box != null && !world.checkNoEntityCollision(box)) return false;
         int mat = freeMat(world, x, y, z);
         int meta = item.getMetadata(stack.getItemDamage());
@@ -114,7 +160,7 @@ public final class MatDecor {
             decor.stepSound.func_150496_b(),
             (decor.stepSound.getVolume() + 1.0F) / 2.0F,
             decor.stepSound.getPitch() * 0.8F);
-        stack.stackSize--;
+        if (!player.capabilities.isCreativeMode) stack.stackSize--;
         return true;
     }
 }

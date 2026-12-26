@@ -116,7 +116,7 @@ public class BlockHighChair extends BlockContainer {
 
     /** Removes the chair without dropping it (the tray is emptied in any case). The Playmat underneath stays. */
     static boolean remove(World world, int x, int y, int z) {
-        int mat = MatDecor.matAt(world, x, y, z);
+        int mat = MatDecor.takeMat(world, x, y, z);
         boolean removed = world.setBlockToAir(x, y, z);
         MatDecor.restore(world, x, y, z, mat);
         return removed;
@@ -145,9 +145,13 @@ public class BlockHighChair extends BlockContainer {
         if (te instanceof TileEntityHighChair && !world.isRemote) {
             for (int i = 0; i < TileEntityHighChair.PLACES; i++) {
                 ItemStack stack = ((TileEntityHighChair) te).get(i);
-                if (stack != null) dropBlockAsItem(world, x, y, z, stack);
+                if (stack != null) {
+                    world.spawnEntityInWorld(
+                        new net.minecraft.entity.item.EntityItem(world, x + 0.5D, y + 0.9D, z + 0.5D, stack.copy()));
+                }
             }
         }
+        MatDecor.dropIfLeft(world, x, y, z);
         super.breakBlock(world, x, y, z, block, meta);
         if (world.getBlock(x, y + 1, z) == LHBlocks.HIGH_CHAIR_TOP) world.setBlockToAir(x, y + 1, z);
     }

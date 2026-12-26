@@ -196,7 +196,7 @@ public final class TableLying {
             || world.getBlock(s.x, s.y, s.z) != LHBlocks.CHANGING_TABLE;
         boolean wantsUp = player.isSneaking() && player.ticksExisted - s.startTick > SNEAK_GRACE_TICKS;
         boolean tooFar = player.getDistanceSq(s.centerX, s.y + BlockChangingTable.TOP, s.centerZ) > 4.0;
-        if (!player.isEntityAlive() || tableGone || wantsUp || tooFar) {
+        if (!player.isEntityAlive() || player.isRiding() || tableGone || wantsUp || tooFar) {
             stop(player, true);
             return;
         }

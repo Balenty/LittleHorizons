@@ -52,6 +52,7 @@ public class BlockCrib extends BlockBed implements ITileEntityProvider, MatFurni
         setHardness(0.8F);
         setStepSound(soundTypeWood);
         setCreativeTab(ItemDiaper.TAB);
+        setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.95F, 1.0F);
         isBlockContainer = true;
     }
 
@@ -74,6 +75,11 @@ public class BlockCrib extends BlockBed implements ITileEntityProvider, MatFurni
     @Override
     public void setBlockBoundsBasedOnState(IBlockAccess world, int x, int y, int z) {
         setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.95F, 1.0F);
+    }
+
+    @Override
+    public net.minecraft.util.AxisAlignedBB getCollisionBoundingBoxFromPool(World world, int x, int y, int z) {
+        return net.minecraft.util.AxisAlignedBB.getBoundingBox(x, y, z, x + 1.0D, y + 0.95D, z + 1.0D);
     }
 
     @Override
@@ -172,6 +178,7 @@ public class BlockCrib extends BlockBed implements ITileEntityProvider, MatFurni
 
     @Override
     public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
+        MatDecor.dropIfLeft(world, x, y, z);
         super.breakBlock(world, x, y, z, block, meta);
         world.removeTileEntity(x, y, z);
     }

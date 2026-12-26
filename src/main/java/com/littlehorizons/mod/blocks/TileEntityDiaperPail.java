@@ -148,7 +148,7 @@ public class TileEntityDiaperPail extends TileEntityMatDecor implements ISidedIn
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer player) {
-        return worldObj.getTileEntity(xCoord, yCoord, zCoord) == this
+        return worldObj != null && worldObj.getTileEntity(xCoord, yCoord, zCoord) == this
             && player.getDistanceSq(xCoord + 0.5D, yCoord + 0.5D, zCoord + 0.5D) <= 64.0D;
     }
 

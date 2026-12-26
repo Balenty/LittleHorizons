@@ -1,5 +1,7 @@
 package com.littlehorizons.mod.network;
 
+import java.nio.charset.StandardCharsets;
+
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.tileentity.TileEntity;
 
@@ -15,9 +17,12 @@ import io.netty.buffer.ByteBuf;
 /** Client -> server: new label for a Diaper Shelf, entered in the label screen (sneak + right-click). */
 public class MessageShelfLabel implements IMessage {
 
+    private static final int MAX_WIRE_BYTES = 128;
+
     public int x;
     public int y;
     public int z;
+    public boolean canceled;
     public String label = "";
 
     public MessageShelfLabel() {}
@@ -26,7 +31,13 @@ public class MessageShelfLabel implements IMessage {
         this.x = x;
         this.y = y;
         this.z = z;
-        this.label = label == null ? "" : label;
+        this.label = label == null ? "" : TileEntityDiaperShelf.sanitizeLabel(label);
+    }
+
+    public static MessageShelfLabel cancel(int x, int y, int z) {
+        MessageShelfLabel m = new MessageShelfLabel(x, y, z, "");
+        m.canceled = true;
+        return m;
     }
 
     @Override
@@ -34,7 +45,13 @@ public class MessageShelfLabel implements IMessage {
         buf.writeInt(x);
         buf.writeInt(y);
         buf.writeInt(z);
-        ByteBufUtils.writeUTF8String(buf, label);
+        buf.writeBoolean(canceled);
+        if (!canceled) {
+            byte[] bytes = label.getBytes(StandardCharsets.UTF_8);
+            int len = Math.min(bytes.length, MAX_WIRE_BYTES);
+            ByteBufUtils.writeVarInt(buf, len, 2);
+            buf.writeBytes(bytes, 0, len);
+        }
     }
 
     @Override
@@ -42,7 +59,20 @@ public class MessageShelfLabel implements IMessage {
         x = buf.readInt();
         y = buf.readInt();
         z = buf.readInt();
-        label = ByteBufUtils.readUTF8String(buf);
+        canceled = buf.readBoolean();
+        if (canceled) {
+            label = "";
+            return;
+        }
+        int len = ByteBufUtils.readVarInt(buf, 2);
+        if (len <= 0 || len > buf.readableBytes() || len > MAX_WIRE_BYTES) {
+            label = "";
+            if (len > 0) buf.skipBytes(Math.min(len, buf.readableBytes()));
+            return;
+        }
+        byte[] bytes = new byte[len];
+        buf.readBytes(bytes);
+        label = new String(bytes, StandardCharsets.UTF_8);
     }
 
     /**
@@ -50,6 +80,10 @@ public class MessageShelfLabel implements IMessage {
      * it.
      */
     private static void apply(EntityPlayerMP player, MessageShelfLabel m) {
+        if (m.canceled) {
+            BlockDiaperShelf.cancelLabel(player, m.x, m.y, m.z);
+            return;
+        }
         if (!BlockDiaperShelf.finishLabel(player, m.x, m.y, m.z)) return;
         if (player.getDistanceSq(m.x + 0.5D, m.y + 0.5D, m.z + 0.5D) > 64.0D) return;
         TileEntity te = player.worldObj.getTileEntity(m.x, m.y, m.z);

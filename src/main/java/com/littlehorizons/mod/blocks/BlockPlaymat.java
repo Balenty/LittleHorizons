@@ -9,6 +9,7 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
+import net.minecraft.world.World;
 
 import com.littlehorizons.mod.LittleHorizonsMod;
 import com.littlehorizons.mod.items.ItemDiaper;
@@ -16,7 +17,7 @@ import com.littlehorizons.mod.items.ItemDiaper;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-/** Soft decorative nursery Playmat in 4 pastel patterns (carpet thickness). */
+/** Soft decorative nursery Playmat in 4 pastel patterns (behaves like a carpet). */
 public class BlockPlaymat extends Block {
 
     public static final String[] VARIANTS = { "pastel", "rainbow", "stars", "checker" };
@@ -25,7 +26,7 @@ public class BlockPlaymat extends Block {
     private IIcon[] icons;
 
     public BlockPlaymat() {
-        super(Material.cloth);
+        super(Material.carpet);
         setBlockName(LittleHorizonsMod.MODID + ".playmat");
         setHardness(0.3F);
         setStepSound(soundTypeCloth);
@@ -45,7 +46,25 @@ public class BlockPlaymat extends Block {
 
     @Override
     public int damageDropped(int meta) {
-        return meta % VARIANTS.length;
+        return Math.floorMod(meta, VARIANTS.length);
+    }
+
+    @Override
+    public boolean canPlaceBlockAt(World world, int x, int y, int z) {
+        return super.canPlaceBlockAt(world, x, y, z) && canBlockStay(world, x, y, z);
+    }
+
+    @Override
+    public boolean canBlockStay(World world, int x, int y, int z) {
+        return y > 0 && !world.isAirBlock(x, y - 1, z);
+    }
+
+    @Override
+    public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
+        if (!world.isRemote && !canBlockStay(world, x, y, z)) {
+            dropBlockAsItem(world, x, y, z, world.getBlockMetadata(x, y, z), 0);
+            world.setBlockToAir(x, y, z);
+        }
     }
 
     @Override

@@ -6,9 +6,9 @@ import net.minecraft.nbt.NBTTagList;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 import com.littlehorizons.mod.undergarment.BoosterType;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
 /**
  * Vanilla sums up the enchantments of all worn armor here (cap, randomness and damage sources follow afterwards). A
@@ -17,12 +17,13 @@ import com.littlehorizons.mod.undergarment.BoosterType;
 @Mixin(EnchantmentHelper.class)
 public abstract class MixinEnchantmentHelper {
 
-    @Redirect(
+    @ModifyExpressionValue(
         method = "applyEnchantmentModifier",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/item/ItemStack;getEnchantmentTagList()Lnet/minecraft/nbt/NBTTagList;"))
-    private static NBTTagList littlehorizons$addBoosterProtection(ItemStack stack) {
+    private static NBTTagList littlehorizons$addBoosterProtection(NBTTagList original, ItemStack stack,
+        Object modifier) {
         return BoosterType.effectiveEnchantments(stack);
     }
 }

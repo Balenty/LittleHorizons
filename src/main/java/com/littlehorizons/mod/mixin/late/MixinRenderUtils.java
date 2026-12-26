@@ -4,11 +4,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.littlehorizons.mod.items.ItemBabyPowderTin;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 import betterquesting.api.utils.RenderUtils;
 
@@ -23,15 +22,14 @@ public abstract class MixinRenderUtils {
     private static final String RENDER = "RenderItemStack(Lnet/minecraft/client/Minecraft;"
         + "Lnet/minecraft/item/ItemStack;IIFLjava/lang/String;I)V";
 
-    @Inject(method = RENDER, at = @At("HEAD"), remap = false)
-    private static void littlehorizons$hideBar(Minecraft mc, ItemStack stack, int x, int y, float z, String text,
-        int color, CallbackInfo ci) {
+    @WrapMethod(method = RENDER, remap = false)
+    private static void littlehorizons$withoutDurabilityBar(Minecraft mc, ItemStack stack, int x, int y, float z,
+        String text, int color, Operation<Void> original) {
         ItemBabyPowderTin.hideDurabilityBar = true;
-    }
-
-    @Inject(method = RENDER, at = @At("RETURN"), remap = false)
-    private static void littlehorizons$showBar(Minecraft mc, ItemStack stack, int x, int y, float z, String text,
-        int color, CallbackInfo ci) {
-        ItemBabyPowderTin.hideDurabilityBar = false;
+        try {
+            original.call(mc, stack, x, y, z, text, color);
+        } finally {
+            ItemBabyPowderTin.hideDurabilityBar = false;
+        }
     }
 }

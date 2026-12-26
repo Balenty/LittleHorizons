@@ -49,8 +49,13 @@ import cpw.mods.fml.common.registry.GameRegistry;
     name = "LittleHorizons",
     version = Tags.VERSION,
     acceptedMinecraftVersions = "[1.7.10]",
-    // GregTech must have started its preInit before the Diaper Factory is registered.
-    dependencies = "after:gregtech")
+    // GTNH core mods required for progression, recipes and Baubles slots; GregTech preInit must run before ours.
+    dependencies = "required-after:gregtech;" + "required-after:Baubles|Expanded;"
+        + "required-after:harvestcraft;"
+        + "required-after:Natura;"
+        + "required-after:TConstruct;"
+        + "required-after:miscutils;"
+        + "after:betterquesting")
 public class LittleHorizonsMod {
 
     public static final String MODID = "littlehorizons";

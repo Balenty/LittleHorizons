@@ -12,7 +12,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.littlehorizons.mod.Chat;
 import com.littlehorizons.mod.items.ItemOnesie;
+import com.littlehorizons.mod.undergarment.LockedPants;
 
 /**
  * Onesies on BiblioCraft's Armor Stand: a right-click with a onesie puts it on, a sneaking right-click takes it off.
@@ -38,14 +40,23 @@ public abstract class MixinBlockArmorStand {
         IInventory stand = (IInventory) te;
         ItemStack chest = stand.getStackInSlot(CHEST);
         if (player.isSneaking()) {
-            if (chest == null || !(chest.getItem() instanceof ItemOnesie)) return;
+            if (chest == null || !(chest.getItem() instanceof ItemOnesie)) {
+                if (world.getBlockMetadata(x, y, z) < 4 && LockedPants.isLocked(player)) {
+                    Chat.warn(player, "message.littlehorizons.lockable_pants.stuck");
+                    cir.setReturnValue(true);
+                }
+                return;
+            }
             stand.setInventorySlotContents(CHEST, null);
             if (!player.inventory.addItemStackToInventory(chest)) player.dropPlayerItemWithRandomChoice(chest, false);
         } else {
             ItemStack held = player.getHeldItem();
             if (chest != null || held == null || !(held.getItem() instanceof ItemOnesie)) return;
-            stand.setInventorySlotContents(CHEST, held.copy());
-            player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
+            ItemStack one = held.copy();
+            one.stackSize = 1;
+            stand.setInventorySlotContents(CHEST, one);
+            held.stackSize--;
+            if (held.stackSize <= 0) player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
         }
         te.markDirty();
         player.inventoryContainer.detectAndSendChanges();
