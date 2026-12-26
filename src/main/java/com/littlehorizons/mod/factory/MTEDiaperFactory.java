@@ -21,20 +21,27 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import com.google.common.io.ByteArrayDataInput;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.littlehorizons.mod.LHSounds;
 import com.littlehorizons.mod.LittleHorizonsMod;
 import com.littlehorizons.mod.items.ItemDiaperPack;
 import com.littlehorizons.mod.items.LHItems;
 
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.casing.Casings;
+import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
@@ -50,8 +57,11 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.client.GTSoundLoop;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
+import gregtech.common.render.IMTERenderer;
+import io.netty.buffer.ByteBuf;
 
 /**
  * Diaper Factory: a multiblock that makes whole Diaper Packs from the raw materials. The circuit picks the design, the
@@ -59,7 +69,7 @@ import gregtech.common.misc.GTStructureChannels;
  */
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEDiaperFactory extends MTEExtendedPowerMultiBlockBase<MTEDiaperFactory>
-    implements ISurvivalConstructable, ICasingTextureProvider {
+    implements ISurvivalConstructable, ICasingTextureProvider, IMTERenderer {
 
     private static final int MODE_SINGLE = 0;
 
@@ -79,6 +89,13 @@ public class MTEDiaperFactory extends MTEExtendedPowerMultiBlockBase<MTEDiaperFa
     private static IStructureDefinition<MTEDiaperFactory> structure;
 
     private int casings;
+
+    /** Server: the last product, encoded for the clients. */
+    private byte productData;
+    /** Client: the pack that is shown behind the glass. */
+    private ItemStack shownPack;
+    /** Server: the duration that was sent last. Client: the duration of the current run, 0 until it is known. */
+    private int runTicks;
 
     public MTEDiaperFactory(int id, String name, String regionalName) {
         super(id, name, regionalName);
@@ -166,6 +183,72 @@ public class MTEDiaperFactory extends MTEExtendedPowerMultiBlockBase<MTEDiaperFa
     @Override
     public ITexture getCasingTexture() {
         return Casings.SolidSteelMachineCasing.getCasingTexture();
+    }
+
+    /** GregTech sends this value to the clients whenever it changes. Between two runs the last product stays. */
+    @Override
+    public byte getUpdateData() {
+        ItemStack[] outputs = mOutputItems;
+        if (outputs != null && outputs.length > 0
+            && outputs[0] != null
+            && outputs[0].getItem() == LHItems.DIAPER_PACK) {
+            productData = DiaperFactory.encodePack(outputs[0]);
+        }
+        return productData;
+    }
+
+    @Override
+    public void onValueUpdate(byte value) {
+        shownPack = DiaperFactory.decodePack(value);
+    }
+
+    /** The duration does not fit into the value above. Sent again every second for players who come closer later. */
+    @Override
+    public void onPostTick(IGregTechTileEntity tile, long tick) {
+        super.onPostTick(tile, tick);
+        if (!tile.isServerSide() || mMaxProgresstime <= 0) return;
+        if (runTicks != mMaxProgresstime || tick % 20 == 0) {
+            runTicks = mMaxProgresstime;
+            sendRenderDataToClient(this);
+        }
+    }
+
+    @Override
+    public void encodeRenderData(ByteBuf buffer) {
+        buffer.writeInt(runTicks);
+    }
+
+    @Override
+    public void decodeRenderData(ByteArrayDataInput buffer) {
+        runTicks = buffer.readInt();
+    }
+
+    @Override
+    public void renderTESR(double x, double y, double z, float partialTicks) {
+        IGregTechTileEntity tile = getBaseMetaTileEntity();
+        if (tile == null || tile.getWorld() == null || !tile.isActive()) return;
+        if (shownPack == null || runTicks <= 0) return;
+        DiaperFactoryRenderer.render(tile, getExtendedFacing(), shownPack, runTicks, x, y, z, partialTicks);
+    }
+
+    /** GregTech only asks whether there is a sound; ours is not in its list, see {@link #createSoundLoop}. */
+    @SideOnly(Side.CLIENT)
+    @Override
+    protected SoundResource getActivitySoundLoop() {
+        return SoundResource.GTCEU_LOOP_ASSEMBLER;
+    }
+
+    @SideOnly(Side.CLIENT)
+    @Override
+    protected GTSoundLoop createSoundLoop(SoundResource sound) {
+        return new GTSoundLoop(new ResourceLocation(LHSounds.FACTORY_LOOP), getBaseMetaTileEntity(), false, true)
+            .setPosition(getSoundPosition());
+    }
+
+    /** Far enough for the whole belt, whichever way the machine is turned. */
+    @Override
+    public AxisAlignedBB getRenderBoundingBox(int x, int y, int z) {
+        return AxisAlignedBB.getBoundingBox(x - 4, y - 4, z - 4, x + 5, y + 5, z + 5);
     }
 
     @Override

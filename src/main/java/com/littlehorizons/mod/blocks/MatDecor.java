@@ -49,6 +49,36 @@ public final class MatDecor {
     public static void dropIfLeft(World world, int x, int y, int z) {
         int mat = takeMat(world, x, y, z);
         if (mat < 0 || world.isRemote) return;
+        dropMat(world, x, y, z, mat);
+    }
+
+    /**
+     * Detaches and drops the Playmat or Underpad underneath a decoration/furniture block if its supporting floor was
+     * removed, leaving the decoration/furniture block itself untouched.
+     */
+    public static void checkMatSupport(World world, int x, int y, int z) {
+        if (world.isRemote) return;
+        TileEntity te = world.getTileEntity(x, y, z);
+        if (!(te instanceof TileEntityMatDecor)) return;
+        TileEntityMatDecor decor = (TileEntityMatDecor) te;
+        int mat = decor.mat;
+        if (mat < 0) return;
+        boolean supported = mat < UNDERPAD ? LHBlocks.PLAYMAT.canBlockStay(world, x, y, z)
+            : LHBlocks.UNDERPAD.canBlockStay(world, x, y, z);
+        if (supported) return;
+        decor.mat = -1;
+        te.markDirty();
+        world.markBlockForUpdate(x, y, z);
+        if (world.getBlock(x, y, z) == LHBlocks.PLAYPEN_RAIL) {
+            int meta = world.getBlockMetadata(x, y, z);
+            if ((meta & BlockPlaypenRail.ON_MAT) != 0) {
+                world.setBlockMetadataWithNotify(x, y, z, meta & ~BlockPlaypenRail.ON_MAT, 3);
+            }
+        }
+        dropMat(world, x, y, z, mat);
+    }
+
+    private static void dropMat(World world, int x, int y, int z, int mat) {
         if (mat < UNDERPAD) {
             LHBlocks.PLAYMAT.dropBlockAsItem(world, x, y, z, mat, 0);
         } else {

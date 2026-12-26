@@ -983,7 +983,7 @@ public final class LHConfig {
                 800,
                 1,
                 100000,
-                "Diaper Factory: duration for one Diaper Pack in ticks, before overclocking.");
+                "Diaper Factory: duration for one Diaper Pack in ticks, before overclocking. Double Diapers take 50 % longer.");
             diaperFactoryGlueLiters = cfg.getInt(
                 "diaperFactoryGlueLiters",
                 g,

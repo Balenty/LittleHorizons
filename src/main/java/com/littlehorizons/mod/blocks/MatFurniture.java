@@ -160,6 +160,7 @@ public final class MatFurniture {
 
     /** A half without the other one goes a tick later, see {@link #explode}. */
     static void onNeighborChange(World world, Block block, int x, int y, int z) {
+        MatDecor.checkMatSupport(world, x, y, z);
         if (!world.isRemote && otherHalf(world, block, x, y, z) == null) {
             world.scheduleBlockUpdate(x, y, z, block, 1);
         }

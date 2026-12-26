@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.littlehorizons.mod.items.ItemBabyBowl;
 import com.littlehorizons.mod.items.ItemBabyPowderTin;
+import com.littlehorizons.mod.items.ItemDiaperPack;
 import com.littlehorizons.mod.undergarment.PrintedDiaper;
 
 import betterquesting.api.utils.ItemComparison;
@@ -18,6 +19,7 @@ import betterquesting.api.utils.ItemComparison;
  * charges and the Baby Bowl its spoons. An empty bottle or bowl and one with something in it (partly used ones
  * included)
  * count as different items in quests, but every sort of food is the same.
+ * A delivery quest only takes full Diaper Packs, no opened ones.
  * A quest can also ask for any printed diaper, see {@link PrintedDiaper}.
  */
 @Mixin(value = ItemComparison.class, remap = false)
@@ -38,6 +40,10 @@ public abstract class MixinItemComparison {
         }
         if (first.getItem() instanceof ItemBabyBowl && first.getItem() == second.getItem()) {
             cir.setReturnValue(ItemBabyBowl.isEmpty(first) == ItemBabyBowl.isEmpty(second));
+            return;
+        }
+        if (first.getItem() instanceof ItemDiaperPack && first.getItem() == second.getItem()) {
+            if (ItemDiaperPack.getLeft(first) != ItemDiaperPack.getLeft(second)) cir.setReturnValue(false);
             return;
         }
         if (!(first.getItem() instanceof ItemBabyPowderTin) || first.getItem() != second.getItem()) return;

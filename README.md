@@ -30,7 +30,7 @@ take care of your friends and maybe even make it to the toilet in time.
   enjoy the nursery.
 - **It is made for playing together.** Many things work better with a friend, and the more personal ones only work if
   you allow them.
-- **There is always a next goal.** 67 quests and 48 achievements guide you through all of it.
+- **There is always a next goal.** 81 quests and 48 achievements guide you through all of it.
 
 ## Features
 
@@ -134,6 +134,8 @@ take care of your friends and maybe even make it to the toilet in time.
 
 - The quest chapter is added to Better Questing automatically. It leads you from your first Pull-Up to the Void Diaper,
   and the side branches are optional.
+- A guided quest line walks you through building the Diaper Factory, with every part you need.
+- Deliver spare Diaper Packs for coins and spend them on materials in GTNH's Vending Machine.
 - The 48 achievements range from your first accident to Professional Caretaker.
 
 ## Installation

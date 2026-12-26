@@ -11,5 +11,11 @@
     "sounds": [
       "littlehorizons:dunny_flush"
     ]
+  },
+  "factory_loop": {
+    "category": "block",
+    "sounds": [
+      { "name": "littlehorizons:factory_loop", "volume": 0.65 }
+    ]
   }
 }

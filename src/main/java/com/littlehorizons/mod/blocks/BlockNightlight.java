@@ -88,6 +88,11 @@ public class BlockNightlight extends BlockContainer {
     }
 
     @Override
+    public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
+        MatDecor.checkMatSupport(world, x, y, z);
+    }
+
+    @Override
     public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
         MatDecor.dropIfLeft(world, x, y, z);
         super.breakBlock(world, x, y, z, block, meta);

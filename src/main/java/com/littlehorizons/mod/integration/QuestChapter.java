@@ -73,6 +73,12 @@ final class QuestChapter {
         return UUID.nameUUIDFromBytes(("littlehorizons:quest/" + key).getBytes(StandardCharsets.UTF_8));
     }
 
+    /** The id of an installed quest of this chapter, null if there is none. */
+    static UUID questId(String key) {
+        UUID id = id(key);
+        return QUESTS.containsKey(id) ? id : null;
+    }
+
     // ---- installing --------------------------------------------------------------------------------------------
 
     static void install() throws Exception {
@@ -94,7 +100,9 @@ final class QuestChapter {
         for (JsonElement element : file.getAsJsonArray("quests")) {
             JsonObject json = element.getAsJsonObject();
             UUID id = id(string(json, "id"));
-            definitions.put(id, quest(json));
+            NBTTagCompound quest = quest(json);
+            if (quest == null) continue;
+            definitions.put(id, quest);
             if (json.has("done")) goals.put(id, string(json, "done"));
             NBTTagCompound entry = UuidValueType.QUEST.writeId(id);
             entry.setInteger("x", integer(json, "x"));
@@ -136,6 +144,11 @@ final class QuestChapter {
         NBTTagCompound before = line.writeToNBT(new NBTTagCompound(), null);
         line.readFromNBT(tag, false);
         changed |= !before.equals(line.writeToNBT(new NBTTagCompound(), null));
+
+        // Quests of older versions that no longer exist.
+        for (JsonElement element : file.getAsJsonArray("removed")) {
+            changed |= QuestDatabase.INSTANCE.remove(id(element.getAsString())) != null;
+        }
 
         // Better Questing skips the progress of quests it does not know, e.g. after an update of the default quests.
         if (!created.isEmpty()) readProgress(created);
@@ -215,13 +228,22 @@ final class QuestChapter {
 
     // ---- file to Better Questing's NBT -------------------------------------------------------------------------
 
+    /**
+     * "consume": the items are taken away when the player hands them in. "repeat": the quest starts over that many
+     * ticks
+     * after the reward was claimed. "also": prerequisites whose line only shows up while the mouse is over the quest.
+     *
+     * @return null for a quest with "consume" if an item is missing in this pack: it must never give something for free
+     */
     private static NBTTagCompound quest(JsonObject json) {
+        boolean consume = json.has("consume");
         NBTTagCompound tag = new NBTTagCompound();
         NBTTagCompound properties = new NBTTagCompound();
         properties.setString("name", string(json, "title"));
         properties.setString("desc", string(json, "desc"));
         properties.setString("visibility", "NORMAL");
         properties.setBoolean("isMain", false);
+        if (json.has("repeat")) properties.setInteger("repeatTime", integer(json, "repeat"));
 
         NBTTagList tasks = new NBTTagList();
         NBTTagCompound icon = json.has("icon") ? item(string(json, "icon")) : null;
@@ -229,17 +251,20 @@ final class QuestChapter {
             // One task per item, so they do not have to be in the inventory at the same time.
             for (JsonElement element : json.getAsJsonArray("items")) {
                 NBTTagCompound item = item(element.getAsString());
-                if (item == null) continue;
+                if (item == null) {
+                    if (consume) return null;
+                    continue;
+                }
                 NBTTagList required = new NBTTagList();
                 required.appendTag(item);
-                addRetrieval(tasks, required, false);
+                addRetrieval(tasks, required, false, consume);
                 if (icon == null) icon = item;
             }
         }
         if (json.has("anyOf")) {
             NBTTagList required = items(json.getAsJsonArray("anyOf"));
             if (required.tagCount() > 0) {
-                addRetrieval(tasks, required, true);
+                addRetrieval(tasks, required, true, false);
                 if (icon == null) icon = required.getCompoundTagAt(0);
             }
         }
@@ -271,6 +296,8 @@ final class QuestChapter {
         NBTTagList rewards = new NBTTagList();
         // One reward with all items, so the quest book shows the heading "Item Reward" only once.
         NBTTagList rewardItems = items(json.getAsJsonArray("rewards"));
+        // Nobody should pay for a reward that does not exist.
+        if (consume && rewardItems.tagCount() == 0) return null;
         for (int i = 0; i < rewardItems.tagCount(); i++) completeDiaper(rewardItems.getCompoundTagAt(i));
         if (rewardItems.tagCount() > 0) reward("bq_standard:item", rewards).setTag("rewards", rewardItems);
         if (json.has("choice")) {
@@ -282,6 +309,13 @@ final class QuestChapter {
         NBTTagList required = new NBTTagList();
         for (JsonElement element : json.getAsJsonArray("pre")) {
             required.appendTag(UuidValueType.QUEST.writeId(id(element.getAsString())));
+        }
+        if (json.has("also")) {
+            for (JsonElement element : json.getAsJsonArray("also")) {
+                NBTTagCompound also = UuidValueType.QUEST.writeId(id(element.getAsString()));
+                also.setByte("type", IQuest.RequirementType.IMPLICIT.id());
+                required.appendTag(also);
+            }
         }
         if (json.has("gtnh")) {
             for (JsonElement element : json.getAsJsonArray("gtnh")) {
@@ -323,10 +357,10 @@ final class QuestChapter {
         return reward;
     }
 
-    private static void addRetrieval(NBTTagList tasks, NBTTagList items, boolean onlyOne) {
+    private static void addRetrieval(NBTTagList tasks, NBTTagList items, boolean onlyOne, boolean consume) {
         NBTTagCompound task = task("bq_standard:retrieval", tasks);
         task.setTag("requiredItems", items);
-        task.setBoolean("consume", false);
+        task.setBoolean("consume", consume);
         task.setBoolean("autoConsume", false);
         task.setBoolean("groupDetect", false);
         task.setBoolean("ignoreNBT", true);
@@ -361,7 +395,7 @@ final class QuestChapter {
      * a log line if the pack does not have
      * it.
      */
-    private static NBTTagCompound item(String spec) {
+    static NBTTagCompound item(String spec) {
         String[] parts = spec.split(" x");
         int count = parts.length > 1 ? Integer.parseInt(parts[1]) : 1;
         ItemStack stack;

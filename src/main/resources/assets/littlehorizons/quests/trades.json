@@ -1,0 +1,67 @@
+{
+  "trades": [
+    {
+      "id": "woven_cotton",
+      "category": "raw",
+      "coin": "technician",
+      "price": 5,
+      "goods": "harvestcraft:wovencottonItem:0 x32",
+      "quest": "Q04",
+      "cooldown": 600
+    },
+    {
+      "id": "white_wool",
+      "category": "raw",
+      "coin": "technician",
+      "price": 5,
+      "goods": "minecraft:wool:0 x32",
+      "quest": "Q04",
+      "cooldown": 600
+    },
+    {
+      "id": "cellulose_pulp",
+      "category": "chemistry",
+      "coin": "technician",
+      "price": 10,
+      "goods": "miscutils:item.BasicAgrichemItem:11 x64",
+      "quest": "Q66",
+      "cooldown": 600
+    },
+    {
+      "id": "polyethylene_sheet",
+      "category": "chemistry",
+      "coin": "technician",
+      "price": 10,
+      "goods": "@polyethylene_sheet x16",
+      "quest": "Q05",
+      "cooldown": 600
+    },
+    {
+      "id": "sap",
+      "category": "chemistry",
+      "coin": "technician",
+      "price": 10,
+      "goods": "littlehorizons:sap_powder:0 x16",
+      "quest": "Q24",
+      "cooldown": 600
+    },
+    {
+      "id": "surface_crosslinked_sap",
+      "category": "chemistry",
+      "coin": "technician",
+      "price": 50,
+      "goods": "littlehorizons:surface_crosslinked_sap:0 x16",
+      "quest": "Q25",
+      "cooldown": 1200
+    },
+    {
+      "id": "graphene_sap",
+      "category": "chemistry",
+      "coin": "technician",
+      "price": 500,
+      "goods": "littlehorizons:graphene_sap:0 x16",
+      "quest": "Q26",
+      "cooldown": 1200
+    }
+  ]
+}

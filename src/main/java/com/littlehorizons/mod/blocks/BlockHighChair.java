@@ -102,6 +102,7 @@ public class BlockHighChair extends BlockContainer {
      */
     @Override
     public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
+        MatDecor.checkMatSupport(world, x, y, z);
         if (!world.isRemote && world.getBlock(x, y + 1, z) != LHBlocks.HIGH_CHAIR_TOP) {
             world.scheduleBlockUpdate(x, y, z, this, 1);
         }

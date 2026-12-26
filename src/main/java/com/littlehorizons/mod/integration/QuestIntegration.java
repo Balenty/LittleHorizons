@@ -13,6 +13,7 @@ import cpw.mods.fml.common.Loader;
 public final class QuestIntegration {
 
     private static boolean active;
+    private static boolean trading;
     private static int timer;
 
     private QuestIntegration() {}
@@ -20,16 +21,25 @@ public final class QuestIntegration {
     /** Better Questing has read its quests and all progress by now, and no player is logged in yet. */
     public static void serverStarted() {
         active = false;
+        trading = false;
         if (!Loader.isModLoaded("betterquesting")) return;
         try {
             QuestChapter.install();
             active = true;
         } catch (Throwable t) {
             failed(t);
+            return;
+        }
+        if (!Loader.isModLoaded("vendingmachine")) return;
+        try {
+            VendingTrades.install();
+            trading = true;
+        } catch (Throwable t) {
+            tradesFailed(t);
         }
     }
 
-    /** Once per second: brings the chapter back if an operator has reloaded the default quests. */
+    /** Once per second: brings chapter and offers back if an operator has reloaded the default quests or trades. */
     public static void serverTick() {
         if (!active || ++timer < 20) return;
         timer = 0;
@@ -37,6 +47,12 @@ public final class QuestIntegration {
             QuestChapter.restoreIfMissing();
         } catch (Throwable t) {
             failed(t);
+        }
+        if (!trading) return;
+        try {
+            VendingTrades.restoreIfMissing();
+        } catch (Throwable t) {
+            tradesFailed(t);
         }
     }
 
@@ -48,6 +64,12 @@ public final class QuestIntegration {
         } catch (Throwable t) {
             failed(t);
         }
+    }
+
+    private static void tradesFailed(Throwable t) {
+        trading = false;
+        FMLLog.warning("[LittleHorizons] No offers in the Vending Machine, it did not cooperate: %s", t);
+        t.printStackTrace();
     }
 
     private static void failed(Throwable t) {

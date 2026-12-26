@@ -1930,6 +1930,10 @@ public final class GregTechIntegration {
             if (key.equals("rubber_sheet")) return firstOre("plateRubber", 1);
             if (key.equals("fertilizer")) return ItemLookup.fertilizer(1);
             if (key.equals("field_generator_luv")) return new Api().itemList("Field_Generator_LuV");
+            // Any item of GregTech's ItemList, e.g. "@list:Hull_HV" in the quest file.
+            if (key.startsWith("list:")) return new Api().itemList(key.substring(5));
+            if (key.equals("polyethylene_sheet")) return sheet(1);
+            if (key.equals("diaper_factory")) return DiaperFactory.controller();
             if (key.equals("quantum_star")) return new Api().itemList("QuantumStar");
         } catch (Throwable t) {
             FMLLog.warning("[LittleHorizons] Quest item %s: %s", key, t);

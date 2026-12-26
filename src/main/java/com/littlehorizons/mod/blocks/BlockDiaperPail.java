@@ -82,6 +82,11 @@ public class BlockDiaperPail extends BlockContainer {
     }
 
     @Override
+    public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
+        MatDecor.checkMatSupport(world, x, y, z);
+    }
+
+    @Override
     public boolean isOpaqueCube() {
         return false;
     }

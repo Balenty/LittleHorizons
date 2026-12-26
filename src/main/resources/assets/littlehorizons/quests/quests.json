@@ -1243,7 +1243,7 @@
     {
       "id": "Q67",
       "title": "§2§lSpoon Fed",
-      "desc": "Paint a Bowl white with White Dye and a Paint Brush and hammer an Iron Rod into a spoon: that makes an empty Baby Bowl. Then fill it with fruit, vegetables or porridge and a Mortar.\n\nThat gives you 8 spoons, and each one works just like a sip from the Baby Bottle. When the bowl is empty, simply fill it again.\n\n[note]It tastes best in the High Chair: the effect lasts four times as long there.[/note]",
+      "desc": "Paint a Bowl white with White Dye and a Paint Brush and hammer an Iron Rod into a spoon: that makes an empty Baby Bowl. Then mash fruit, vegetables or porridge with a Mortar and fill the bowl with it. The Mortar is only the tool, and you get it back.\n\nThat gives you 8 spoons, and each one works just like a sip from the Baby Bottle. When the bowl is empty, simply fill it again.\n\n[note]It tastes best in the High Chair: the effect lasts four times as long there.[/note]",
       "x": 368,
       "y": 80,
       "size": 24,
@@ -1257,6 +1257,311 @@
       "rewards": [
         "dreamcraft:CoinCook:0 x15"
       ]
+    },
+    {
+      "id": "Q86",
+      "title": "§5§lShopping for Parts",
+      "desc": "Assembling diapers one by one is so MV. It is time for a real factory!\n\nThese are the parts for the controller: an HV Machine Hull, four Conveyor Modules, two Robot Arms, four HV Circuits and 32 thin Polyethylene Sheets.\n\n[note]You also need 1152 L of Glue and an HV Assembler.[/note]",
+      "x": 788,
+      "y": 224,
+      "size": 24,
+      "pre": [
+        "Q08"
+      ],
+      "items": [
+        "@list:Hull_HV x1",
+        "@list:Conveyor_Module_HV x4",
+        "@list:Robot_Arm_HV x2",
+        "ore:circuitAdvanced x4",
+        "@polyethylene_sheet x32"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnicianI:0 x5",
+        "@list:Conveyor_Module_HV x2",
+        "@polyethylene_sheet x16"
+      ]
+    },
+    {
+      "id": "Q68",
+      "title": "§5§lMass Production",
+      "desc": "Put all the parts into an HV Assembler and you hold the controller of the Diaper Factory. It turns Cellulose Pulp, Polyethylene Sheets, Glue and dye into a whole Diaper Pack in one step, and it needs about a quarter less of everything.\n\nThe structure is 7 wide, 4 high and 5 deep, with a big window in front. The controller sits at the bottom of the front, in the middle.\n\n[note]Click the controller with a Multiblock Structure Hologram Projector to see where every block goes.[/note]",
+      "x": 836,
+      "y": 212,
+      "size": 48,
+      "pre": [
+        "Q86"
+      ],
+      "items": [
+        "@diaper_factory x1"
+      ],
+      "rewards": [
+        "enhancedlootbags:lootbag:6 x1",
+        "dreamcraft:CoinTechnicianI:0 x5",
+        "miscutils:item.BasicAgrichemItem:11 x64"
+      ]
+    },
+    {
+      "id": "Q87",
+      "title": "§5§lWalls and a Window",
+      "desc": "The factory needs a shell of Solid Steel Machine Casings, a window of 10 glass blocks and a conveyor belt of 5 Steel Gear Box Casings.\n\nPlain Glass is good enough for the window, and so is any better tiered glass. For this quest, all 10 blocks have to be of the same tier.\n\n[note]93 casings are exactly enough for the six hatches and buses of the next quest. You do not have to carry everything at the same time.[/note]",
+      "x": 908,
+      "y": 224,
+      "size": 24,
+      "pre": [
+        "Q68"
+      ],
+      "items": [
+        "@list:Casing_SolidSteel x93",
+        "@list:Casing_Gearbox_Steel x5"
+      ],
+      "anyOf": [
+        "ore:blockGlassHV x10",
+        "ore:blockGlassEV x10",
+        "ore:blockGlassIV x10",
+        "ore:blockGlassLuV x10",
+        "ore:blockGlassZPM x10",
+        "ore:blockGlassUV x10"
+      ],
+      "icon": "@list:Casing_SolidSteel",
+      "rewards": [
+        "dreamcraft:CoinTechnicianI:0 x5",
+        "@list:Casing_SolidSteel x46"
+      ]
+    },
+    {
+      "id": "Q88",
+      "title": "§5§lIn and Out",
+      "desc": "Materials go in, packs come out. Put one Energy Hatch, one Maintenance Hatch, one Input Bus, two Input Hatches and one Output Bus anywhere into the shell instead of a casing.\n\nOne Input Hatch is for Glue, the other one for the dye of the design. For white diapers you only need the first one.\n\n[note]Every tier counts here. The Energy Hatch decides which diapers you can make: LV for Plastic, MV for SAP, HV for Night and IV for Nano. More voltage makes it faster.[/note]\n\n[warn]Fix the problems in the Maintenance Hatch with your tools before you start.[/warn]",
+      "x": 956,
+      "y": 224,
+      "size": 24,
+      "pre": [
+        "Q87"
+      ],
+      "items": [
+        "ore:lhEnergyHatch x1",
+        "ore:lhMaintenanceHatch x1",
+        "ore:lhInputBus x1",
+        "ore:lhInputHatch x2",
+        "ore:lhOutputBus x1"
+      ],
+      "rewards": [
+        "enhancedlootbags:lootbag:6 x1",
+        "dreamcraft:CoinTechnicianI:0 x5"
+      ]
+    },
+    {
+      "id": "Q89",
+      "title": "§5§lFirst Shift",
+      "desc": "Everything is in place, so here is the shopping list for your first pack of white Plastic Diapers: 96 Cellulose Pulp and 36 thin Polyethylene Sheets. Put them into the Input Bus and add a Programmed Circuit set to 24, it is not used up.\n\nThe Input Hatch needs 1728 L of Glue.\n\n[note]For SAP, Night or Nano add their polymer, see NEI. Then you need less pulp.[/note]",
+      "x": 1004,
+      "y": 224,
+      "size": 24,
+      "pre": [
+        "Q88"
+      ],
+      "items": [
+        "miscutils:item.BasicAgrichemItem:11 x96",
+        "@polyethylene_sheet x36"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnicianI:0 x5",
+        "miscutils:item.BasicAgrichemItem:11 x48",
+        "@polyethylene_sheet x18"
+      ]
+    },
+    {
+      "id": "Q69",
+      "title": "§5§lSixteen at Once",
+      "desc": "A Diaper Pack holds 16 identical clean diapers. Right-click to unpack it, or put it straight into a Diaper Shelf.\n\nThe circuit in the Input Bus selects the design: 24 is white, 1 to 15 are the same as in the Printer.\n\n[note]Watch the packs travel past the window while the factory works. Any type and any design counts, but the pack has to be full.[/note]",
+      "x": 1052,
+      "y": 224,
+      "size": 24,
+      "pre": [
+        "Q89"
+      ],
+      "anyOf": [
+        "littlehorizons:diaper_pack:2 x1",
+        "littlehorizons:diaper_pack:4 x1",
+        "littlehorizons:diaper_pack:5 x1",
+        "littlehorizons:diaper_pack:6 x1",
+        "littlehorizons:diaper_pack:8 x1",
+        "littlehorizons:diaper_pack:9 x1",
+        "littlehorizons:diaper_pack:10 x1",
+        "littlehorizons:diaper_pack:11 x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnicianI:0 x5",
+        "miscutils:item.BasicAgrichemItem:11 x48"
+      ]
+    },
+    {
+      "id": "Q70",
+      "title": "§2§lNo Scratching!",
+      "desc": "Soft Mittens keep little paws from scratching, so a rash stings less often. They go into the Baubles gauntlet slot.\n\n[note]An LV Assembler needs less material than the Crafting Table, and a Printer adds one of seven looks.[/note]",
+      "x": 176,
+      "y": 416,
+      "size": 24,
+      "pre": [
+        "Q03"
+      ],
+      "items": [
+        "littlehorizons:mittens:* x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x5",
+        "harvestcraft:wovencottonItem:0 x4"
+      ]
+    },
+    {
+      "id": "Q71",
+      "title": "§2§lTiny Steps",
+      "desc": "Booties are made for the playroom: you walk 10% faster on Playmats. They go on like boots and even protect you a tiny bit.",
+      "x": 224,
+      "y": 416,
+      "size": 24,
+      "pre": [
+        "Q70"
+      ],
+      "items": [
+        "littlehorizons:booties:* x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x5",
+        "harvestcraft:wovencottonItem:0 x4"
+      ]
+    },
+    {
+      "id": "Q72",
+      "title": "§2§lGet a Grip",
+      "desc": "The Rubber Sheet under these socks keeps you on your feet: no more slipping on ice or in Urine Puddles.\n\n[note]Grippy Socks and Booties share the boots slot, so you can only wear one of them.[/note]",
+      "x": 272,
+      "y": 416,
+      "size": 24,
+      "pre": [
+        "Q70"
+      ],
+      "items": [
+        "littlehorizons:grippy_socks:* x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15",
+        "@rubber_sheet x4"
+      ]
+    },
+    {
+      "id": "Q73",
+      "title": "§2§lNighty Night",
+      "desc": "With a Bonnet on your head, the bonus of the Plushies next to your Crib lasts 50% longer. It goes into the Baubles head slot.\n\n[note]A visible helmet covers the Bonnet, but the effect stays.[/note]",
+      "x": 320,
+      "y": 416,
+      "size": 24,
+      "pre": [
+        "Q70"
+      ],
+      "items": [
+        "littlehorizons:bonnet:* x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x5",
+        "harvestcraft:wovencottonItem:0 x4"
+      ]
+    },
+    {
+      "id": "Q74",
+      "title": "§6§lDelivery: Plastic",
+      "desc": "Your factory makes far more than you will ever wear, and other nurseries need diapers too.\n\nHand in 4 full packs of single Plastic Diapers with the Detect/Submit button. Every design is welcome, mixed ones too.\n\nSpend the coins in a Vending Machine: it also sells our materials, as soon as you have finished the quest for them.\n\n[warn]The packs are taken away. Opened packs and Double Diapers do not count.[/warn]\n\n[note]You can deliver again 6 hours after you claimed the reward.[/note]",
+      "x": 1100,
+      "y": 224,
+      "size": 24,
+      "pre": [
+        "Q69"
+      ],
+      "also": [],
+      "consume": true,
+      "repeat": 432000,
+      "items": [
+        "littlehorizons:diaper_pack:2 x4"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x15"
+      ]
+    },
+    {
+      "id": "Q75",
+      "title": "§6§lDelivery: SAP",
+      "desc": "A daycare full of thirsty diapers is waiting for the good stuff.\n\nHand in 4 full packs of single SAP Diapers with the Detect/Submit button. Every design is welcome, mixed ones too.\n\n[warn]The packs are taken away. Opened packs and Double Diapers do not count.[/warn]\n\n[note]You can deliver again 6 hours after you claimed the reward.[/note]",
+      "x": 1148,
+      "y": 224,
+      "size": 24,
+      "pre": [
+        "Q69"
+      ],
+      "also": [
+        "Q07"
+      ],
+      "consume": true,
+      "repeat": 432000,
+      "items": [
+        "littlehorizons:diaper_pack:5 x4"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnician:0 x25"
+      ]
+    },
+    {
+      "id": "Q76",
+      "title": "§5§lDelivery: Night",
+      "desc": "Somewhere, somebody wants to sleep through the night. You can help.\n\nHand in 4 full packs of single Night Diapers with the Detect/Submit button. Every design is welcome, mixed ones too.\n\n[warn]The packs are taken away. Opened packs and Double Diapers do not count.[/warn]\n\n[note]You can deliver again 6 hours after you claimed the reward.[/note]",
+      "x": 1196,
+      "y": 224,
+      "size": 24,
+      "pre": [
+        "Q69"
+      ],
+      "also": [
+        "Q12"
+      ],
+      "consume": true,
+      "repeat": 432000,
+      "items": [
+        "littlehorizons:diaper_pack:8 x4"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnicianI:0 x5"
+      ]
+    },
+    {
+      "id": "Q77",
+      "title": "§9§lDelivery: Nano",
+      "desc": "Only the best for the most demanding customers.\n\nHand in 4 full packs of single Nano Diapers with the Detect/Submit button. Every design is welcome, mixed ones too.\n\n[warn]The packs are taken away. Opened packs and Double Diapers do not count.[/warn]\n\n[note]You can deliver again 6 hours after you claimed the reward.[/note]",
+      "x": 1244,
+      "y": 224,
+      "size": 24,
+      "pre": [
+        "Q69"
+      ],
+      "also": [
+        "Q14"
+      ],
+      "consume": true,
+      "repeat": 432000,
+      "items": [
+        "littlehorizons:diaper_pack:10 x4"
+      ],
+      "rewards": [
+        "dreamcraft:CoinTechnicianII:0 x5"
+      ]
     }
+  ],
+  "removed": [
+    "Q78",
+    "Q79",
+    "Q80",
+    "Q81",
+    "Q82",
+    "Q83",
+    "Q84",
+    "Q85"
   ]
 }

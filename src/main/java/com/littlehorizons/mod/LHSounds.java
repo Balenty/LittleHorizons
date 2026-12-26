@@ -11,6 +11,9 @@ public final class LHSounds {
     /** Flush of the Dunny, made by scripts/GenerateDunnyFlush.java. */
     public static final String DUNNY_FLUSH = LittleHorizonsMod.MODID + ":dunny_flush";
 
+    /** Working sound of the Diaper Factory, made by scripts/GenerateFactoryLoop.java. */
+    public static final String FACTORY_LOOP = LittleHorizonsMod.MODID + ":factory_loop";
+
     /** Messiness accident. Modern SoundEvents.CHICKEN_EGG = "mob.chicken.plop" in 1.7.10. */
     public static final String ACCIDENT_MESS = "mob.chicken.plop";
 

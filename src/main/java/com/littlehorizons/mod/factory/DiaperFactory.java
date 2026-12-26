@@ -105,7 +105,7 @@ public final class DiaperFactory {
 
     /**
      * {@code factor}: 1 for single, 2 for double diapers, which take twice the materials except the dye: the Printer
-     * also uses the same amount for both.
+     * also uses the same amount for both. Double takes 50 % longer.
      */
     private static boolean addRecipe(DiaperType type, DiaperDesign design, int factor, ItemStack pulp,
         ItemStack sheet) {
@@ -141,11 +141,35 @@ public final class DiaperFactory {
         }
         // Plastic needs a part of what the others need. That is no mistake, see MTEDiaperFactory.
         builder.itemOutputs(ItemDiaperPack.create(type, design))
-            .duration(LHConfig.diaperFactoryTicks)
+            .duration(LHConfig.diaperFactoryTicks * (factor + 1) / 2)
             .eut(type.assemblerEUt())
             .ignoreCollision()
             .addTo(type.doubled ? DOUBLE_RECIPES : SINGLE_RECIPES);
         return true;
+    }
+
+    /**
+     * Type and design of a pack in the 7 bits that GregTech sends to the clients: 4 bits design, 2 bits type, 1 bit
+     * double.
+     */
+    static byte encodePack(ItemStack pack) {
+        DiaperType type = ItemDiaperPack.getType(pack);
+        int value = ItemDiaperPack.getDesign(pack)
+            .index() & 15;
+        for (int i = 0; i < TYPES.length; i++) {
+            if (type == TYPES[i] || type == TYPES[i].doubleVariant()) value |= i << 4;
+        }
+        return (byte) (type.doubled ? value | 64 : value);
+    }
+
+    static ItemStack decodePack(byte value) {
+        DiaperType type = TYPES[value >> 4 & 3];
+        return ItemDiaperPack.create((value & 64) != 0 ? type.doubleVariant() : type, DiaperDesign.byIndex(value & 15));
+    }
+
+    /** For the quest chapter; null if the machine could not be registered. */
+    public static ItemStack controller() {
+        return controller == null ? null : controller.copy();
     }
 
     private static void registerController() {
