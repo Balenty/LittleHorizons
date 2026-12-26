@@ -4,9 +4,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import net.minecraft.block.BlockDispenser;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.dispenser.BehaviorDefaultDispenseItem;
+import net.minecraft.dispenser.IBehaviorDispenseItem;
+import net.minecraft.dispenser.IBlockSource;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -27,6 +31,7 @@ import com.littlehorizons.mod.client.model.ModelDiaper;
 import com.littlehorizons.mod.undergarment.BoosterType;
 import com.littlehorizons.mod.undergarment.DiaperDesign;
 import com.littlehorizons.mod.undergarment.DiaperType;
+import com.littlehorizons.mod.undergarment.LockedPants;
 import com.littlehorizons.mod.undergarment.Undergarment;
 
 import cpw.mods.fml.common.Loader;
@@ -68,6 +73,17 @@ public class ItemDiaper extends ItemArmor implements ISpecialArmor {
         setHasSubtypes(true);
         setMaxStackSize(1);
         setCreativeTab(TAB);
+        // ItemArmor lets a Dispenser put it on without asking isValidArmor.
+        final IBehaviorDispenseItem putOn = (IBehaviorDispenseItem) BlockDispenser.dispenseBehaviorRegistry
+            .getObject(this);
+        final IBehaviorDispenseItem drop = new BehaviorDefaultDispenseItem();
+        BlockDispenser.dispenseBehaviorRegistry.putObject(this, new IBehaviorDispenseItem() {
+
+            @Override
+            public ItemStack dispense(IBlockSource source, ItemStack stack) {
+                return (Undergarment.isSoaked(stack) ? drop : putOn).dispense(source, stack);
+            }
+        });
     }
 
     // ---- NBT-driven design & type helpers --------------------------------------------------------------------
@@ -131,6 +147,8 @@ public class ItemDiaper extends ItemArmor implements ISpecialArmor {
 
     @Override
     public void onUpdate(ItemStack stack, World world, Entity entity, int slot, boolean held) {
+        // A diaper that got away from under Lockable Pants loses their mark.
+        LockedPants.unmarkCarried(stack, world, entity);
         if (!world.isRemote && stack != null) {
             Undergarment u = Undergarment.of(stack);
             if (u != null) u.ensureCanonical();

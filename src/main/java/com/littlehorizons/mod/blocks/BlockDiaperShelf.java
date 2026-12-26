@@ -353,6 +353,7 @@ public class BlockDiaperShelf extends BlockContainer {
         TileEntity te = world.getTileEntity(x, y, z);
         if (te instanceof TileEntityDiaperShelf && !world.isRemote) {
             TileEntityDiaperShelf shelf = (TileEntityDiaperShelf) te;
+            shelf.settle();
             if (world.getTotalWorldTime() != pendingTick) {
                 PENDING_LABELS.clear();
                 pendingTick = world.getTotalWorldTime();

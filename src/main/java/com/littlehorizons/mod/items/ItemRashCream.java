@@ -1,6 +1,8 @@
 package com.littlehorizons.mod.items;
 
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
@@ -23,11 +25,18 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Soothing Diaper Rash Cream (32 uses). Right-click while wearing a diaper to heal 2 hearts, grant brief Regeneration,
- * and protect against diaper rash for much longer than Baby Powder.
+ * and protect against diaper rash for much longer than Baby Powder. Using it by hand has a cooldown, so that it is no
+ * instant healing in a fight.
  */
 public class ItemRashCream extends Item {
 
     public static final int MAX_USES = 32;
+    public static final int COOLDOWN_SECONDS = 10;
+
+    /** Server side: world time of a player's last use by hand. */
+    private static final Map<EntityPlayer, Long> LAST_USE = new WeakHashMap<EntityPlayer, Long>();
+    /** Server side: world time of a player's last cooldown message; a held mouse button would repeat it. */
+    private static final Map<EntityPlayer, Long> LAST_HINT = new WeakHashMap<EntityPlayer, Long>();
 
     public ItemRashCream() {
         setUnlocalizedName(LittleHorizonsMod.MODID + ".rash_cream");
@@ -72,13 +81,28 @@ public class ItemRashCream extends Item {
             Chat.warn(player, "message.littlehorizons.cream.nodiaper");
             return stack;
         }
+        long now = world.getTotalWorldTime();
+        long left = ticksLeft(LAST_USE, player, now, COOLDOWN_SECONDS * 20);
+        if (left > 0) {
+            // Not right after the use itself, and at most every 2 seconds.
+            if (left <= COOLDOWN_SECONDS * 20 - 20 && ticksLeft(LAST_HINT, player, now, 40) <= 0) {
+                LAST_HINT.put(player, now);
+                Chat.warn(player, "message.littlehorizons.cream.cooldown", (int) ((left + 19) / 20));
+            }
+            return stack;
+        }
+        // Pay first: a jar without uses (only possible by command) does nothing.
+        if (!player.capabilities.isCreativeMode && !consumeUse(stack)) return stack;
+        LAST_USE.put(player, now);
         int minutes = applyTo(player);
         world.playSoundAtEntity(player, "mob.slime.small", 0.5F, 1.3F);
         Chat.flavor(player, "message.littlehorizons.cream.used", minutes);
-        if (!player.capabilities.isCreativeMode) {
-            consumeUse(stack);
-        }
         return stack;
+    }
+
+    private static long ticksLeft(Map<EntityPlayer, Long> times, EntityPlayer player, long now, int duration) {
+        Long last = times.get(player);
+        return last == null || now < last ? 0L : last + duration - now;
     }
 
     @Override

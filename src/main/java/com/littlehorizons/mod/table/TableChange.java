@@ -367,6 +367,7 @@ public final class TableChange {
      */
     private static void swapDiapers(EntityPlayer lying, EntityPlayer giver) {
         ItemStack worn = lying.inventory.armorInventory[1];
+        LockedPants.unmark(worn);
         // A used diaper goes into a Diaper Pail near the table, everything else back to the giver as "used".
         TileEntityDiaperPail pail = findNearbyPail(lying, worn);
         ItemStack used = pail == null ? worn : null;

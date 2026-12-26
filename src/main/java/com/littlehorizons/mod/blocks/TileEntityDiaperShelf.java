@@ -396,12 +396,17 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
     // inserts into the first empty slot it finds, and only when a slot with the same item exists.
     // Slots 1..4 expose the 4 compartments as "windows" of at most maxStackSize items. The returned stacks are kept
     // as live views: callers that mutate them in place (Bogo Sorter, hoppers) are reconciled on the next access or on
-    // markDirty(), so no items are lost or duplicated.
+    // markDirty(), so no items are lost or duplicated. A change through these methods keeps the other views: a caller
+    // may
+    // still hold them.
 
     public static final int DEPOSIT_SLOT = 0;
 
+    private static final int UNKNOWN = -1;
+
     private final ItemStack[] views = new ItemStack[SLOTS];
-    private final int[] viewSizes = new int[SLOTS];
+    /** What the caller was last shown or has put into the slot, even without a view; {@link #UNKNOWN} at first. */
+    private final int[] viewSizes = { UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN };
 
     private static int compartment(int slot) {
         int c = slot - 1;
@@ -438,7 +443,7 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
     private void clearViews() {
         for (int c = 0; c < SLOTS; c++) {
             views[c] = null;
-            viewSizes[c] = 0;
+            viewSizes[c] = UNKNOWN;
         }
     }
 
@@ -482,13 +487,13 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
 
     @Override
     public ItemStack getStackInSlot(int slot) {
-        if (reconcileViews()) sync();
+        if (reconcileViews()) contentsChanged();
         int c = compartment(slot);
         if (c < 0) return null;
         int size = windowSize(c);
         if (size <= 0) {
             views[c] = null;
-            viewSizes[c] = 0;
+            viewSizes[c] = UNKNOWN;
             return null;
         }
         // The same stack as long as nothing changed, like a normal inventory. Otherwise a caller could change a stack
@@ -510,13 +515,14 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
         int take = Math.min(amount, windowSize(c));
         ItemStack out = templates[c].copy();
         out.stackSize = take;
+        int window = viewSizes[c] != UNKNOWN ? viewSizes[c] : windowSize(c);
         counts[c] -= take;
-        if (views[c] != null) {
-            views[c].stackSize = Math.max(0, views[c].stackSize - take);
-            viewSizes[c] = views[c].stackSize;
-        }
+        // Remember what is left of the shown window, not of the compartment: a hopper without free space puts the old
+        // stack back afterwards, and only the difference may count then.
+        viewSizes[c] = Math.max(0, window - take);
+        if (views[c] != null) views[c].stackSize = viewSizes[c];
         forgetIfEmpty(c);
-        sync();
+        contentsChanged();
         return out;
     }
 
@@ -537,14 +543,14 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
                     depositMatching(rest);
                 }
                 eject(rest);
-                sync();
+                contentsChanged();
             }
             return;
         }
         int c = compartment(slot);
         if (c < 0) return;
         // The slot only exposes a window of the compartment: apply the difference to the real count.
-        int window = views[c] != null ? viewSizes[c] : windowSize(c);
+        int window = viewSizes[c] != UNKNOWN ? viewSizes[c] : windowSize(c);
         views[c] = null;
         viewSizes[c] = 0;
         if (stack == null || stack.stackSize <= 0) {
@@ -554,6 +560,7 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
             int limit = Math.max(MAX_PER_SLOT, counts[c]);
             int wanted = Math.max(0, counts[c] - window + stack.stackSize);
             counts[c] = Math.min(limit, wanted);
+            viewSizes[c] = Math.min(stack.stackSize, counts[c]);
             forgetIfEmpty(c);
             ejectSome(stack, wanted - limit);
         } else {
@@ -576,9 +583,10 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
                 templates[c] = tmpl;
                 counts[c] = stored;
             }
+            viewSizes[c] = Math.min(counts[c], windowSize(c));
             ejectSome(stack, stack.stackSize - stored);
         }
-        sync();
+        contentsChanged();
     }
 
     private void ejectSome(ItemStack stack, int amount) {
@@ -646,9 +654,19 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
         return matches(c, stack) && counts[c] < MAX_PER_SLOT;
     }
 
+    /** Before the block is broken: counts what other mods have changed in place. */
+    void settle() {
+        reconcileViews();
+    }
+
     private void sync() {
-        markDirty();
+        contentsChanged();
         clearViews();
+    }
+
+    /** Saves and updates the clients, but keeps the views: the caller may still hold several of them. */
+    private void contentsChanged() {
+        markDirty();
         if (worldObj != null) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
     }
 

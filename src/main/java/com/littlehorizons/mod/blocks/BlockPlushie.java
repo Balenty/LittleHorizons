@@ -14,9 +14,10 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.MovingObjectPosition;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -210,7 +211,8 @@ public class BlockPlushie extends BlockContainer {
         }
         PlushieBonus.rememberCuddle(player, x, y, z);
         world.playSoundEffect(x + 0.5, y + 0.4, z + 0.5, "step.cloth", 0.7F, 1.35F);
-        String name = StatCollector.translateToLocal("plushie.littlehorizons." + VARIANTS[variant]);
+        // Translated by the client, in the player's own language.
+        IChatComponent name = new ChatComponentTranslation("plushie.littlehorizons." + VARIANTS[variant]);
         Chat.flavor(player, "message.littlehorizons.plushie.cuddle", name);
         Progress.grant(player, LHAchievement.BEST_FRIENDS);
         return true;

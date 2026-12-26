@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
@@ -32,6 +33,7 @@ import cpw.mods.fml.common.Loader;
  * caretaker's change on the Changing Table, by an operator, or at once when the wearer no longer allows them. While
  * worn, the diaper is locked as well:
  * MixinSlot refuses to take it out of the armor slot, and {@link #tick} puts it back if another mod moved it anyway.
+ * Both items carry a mark meanwhile, so that only these two are ever taken back and not identical ones next to them.
  */
 public final class LockedPants {
 
@@ -39,6 +41,8 @@ public final class LockedPants {
     private static final String ROOT = "littlehorizons";
     private static final String NBT_ALLOW = "allowLockablePants";
     private static final String NBT_KEEP = "lockedKeep";
+    /** Mark of the worn pants and the diaper underneath, unique per item. */
+    private static final String NBT_MARK = "littlehorizons.locked";
     private static final long CLICK_COOLDOWN = 20L;
 
     /** Server side: the diaper each locked player wore on the last tick. */
@@ -123,16 +127,16 @@ public final class LockedPants {
             Chat.warn(caretaker, "message.littlehorizons.lockable_pants.noslot", wearerName);
             return;
         }
-        ItemStack placedPants = held.copy();
-        placedPants.stackSize = 1;
         // Moved in Creative, too: the caretaker gets the same pair back after the change.
         held.stackSize--;
         if (held.stackSize <= 0) {
             caretaker.inventory.setInventorySlotContents(caretaker.inventory.currentItem, null);
         }
         caretaker.inventoryContainer.detectAndSendChanges();
-        LAST_PANTS.put(wearer.getUniqueID(), placedPants);
-        LAST_DIAPER.put(wearer.getUniqueID(), wearer.inventory.armorInventory[LEGGINGS]);
+        rememberPants(wearer);
+        ItemStack diaper = wearer.inventory.armorInventory[LEGGINGS];
+        mark(diaper);
+        LAST_DIAPER.put(wearer.getUniqueID(), diaper);
         wearer.worldObj.playSoundAtEntity(wearer, LHSounds.CRINKLE, 1.0F, 1.2F);
         wearer.worldObj.playSoundAtEntity(wearer, "random.click", 0.6F, 1.4F);
         Chat.flavor(wearer, "message.littlehorizons.lockable_pants.locked", caretakerName);
@@ -144,8 +148,10 @@ public final class LockedPants {
     public static boolean release(EntityPlayer wearer, EntityPlayer receiver) {
         LAST_PANTS.remove(wearer.getUniqueID());
         LAST_DIAPER.remove(wearer.getUniqueID());
+        unmark(wearer.inventory.armorInventory[LEGGINGS]);
         ItemStack pants = BaublesIntegration.takeLockablePants(wearer);
         if (pants == null) return false;
+        unmark(pants);
         give(receiver, pants);
         wearer.worldObj.playSoundAtEntity(wearer, "random.click", 0.6F, 1.0F);
         return true;
@@ -157,6 +163,41 @@ public final class LockedPants {
             player.entityDropItem(stack, 0.5F);
         }
         player.inventoryContainer.detectAndSendChanges();
+    }
+
+    // ---- marks ---------------------------------------------------------------------------------------------------
+
+    private static void mark(ItemStack stack) {
+        if (stack == null || stack.hasTagCompound() && stack.getTagCompound()
+            .hasKey(NBT_MARK)) return;
+        if (!stack.hasTagCompound()) stack.setTagCompound(new NBTTagCompound());
+        stack.getTagCompound()
+            .setString(
+                NBT_MARK,
+                UUID.randomUUID()
+                    .toString());
+    }
+
+    /** Takes the mark off again. Machines compare NBT exactly, so a diaper must not leave with it. */
+    public static void unmark(ItemStack stack) {
+        if (stack == null || !stack.hasTagCompound()) return;
+        NBTTagCompound tag = stack.getTagCompound();
+        if (!tag.hasKey(NBT_MARK)) return;
+        tag.removeTag(NBT_MARK);
+        if (tag.hasNoTags()) stack.setTagCompound(null);
+    }
+
+    /** For items in an inventory: takes the mark off unless {@link #tick} may still have to find the item. */
+    public static void unmarkCarried(ItemStack stack, World world, Entity carrier) {
+        if (world.isRemote || !stack.hasTagCompound() || LAST_PANTS.containsKey(carrier.getUniqueID())) return;
+        unmark(stack);
+    }
+
+    private static void rememberPants(EntityPlayer player) {
+        ItemStack pants = BaublesIntegration.getLockablePants(player);
+        if (pants == null) return;
+        mark(pants);
+        LAST_PANTS.put(player.getUniqueID(), pants.copy());
     }
 
     // ---- keeping the diaper on ---------------------------------------------------------------------------------
@@ -179,6 +220,7 @@ public final class LockedPants {
             if (!isLocked(player)) {
                 LAST_PANTS.remove(id);
                 LAST_DIAPER.remove(id);
+                unmark(player.inventory.armorInventory[LEGGINGS]);
                 return;
             }
         }
@@ -187,7 +229,7 @@ public final class LockedPants {
             return;
         }
         if (!LAST_PANTS.containsKey(id)) {
-            LAST_PANTS.put(id, new ItemStack(com.littlehorizons.mod.items.LHItems.LOCKABLE_PANTS));
+            rememberPants(player);
         }
         ItemStack worn = player.inventory.armorInventory[LEGGINGS];
         ItemStack last = LAST_DIAPER.get(id);
@@ -206,6 +248,7 @@ public final class LockedPants {
             }
         }
         if (worn != null && worn.getItem() instanceof ItemDiaper) {
+            mark(worn);
             LAST_DIAPER.put(id, worn);
         } else {
             LAST_DIAPER.remove(id);
@@ -329,6 +372,7 @@ public final class LockedPants {
         }
         ItemStack pants = ItemStack.loadItemStackFromNBT(keep.getCompoundTag("pants"));
         if (pants != null && (!isAllowed(player) || !BaublesIntegration.putLockablePants(player, pants))) {
+            unmark(pants);
             give(player, pants);
         }
         player.inventoryContainer.detectAndSendChanges();

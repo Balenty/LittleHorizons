@@ -702,6 +702,19 @@ public final class LHRecipes {
             return missing.isEmpty();
         }
 
+        /** The container keeps the name it got in an Anvil. */
+        @Override
+        public ItemStack getCraftingResult(InventoryCrafting inv) {
+            ItemStack out = super.getCraftingResult(inv);
+            for (int i = 0; i < inv.getSizeInventory(); i++) {
+                ItemStack s = inv.getStackInSlot(i);
+                if (s != null && s.getItem() == container && s.hasDisplayName()) {
+                    out.setStackDisplayName(s.getDisplayName());
+                }
+            }
+            return out;
+        }
+
         /** @param ingredient an ItemStack, or the list of all items with an ore dictionary name */
         private boolean accepts(Object ingredient, ItemStack s) {
             if (ingredient instanceof List) {

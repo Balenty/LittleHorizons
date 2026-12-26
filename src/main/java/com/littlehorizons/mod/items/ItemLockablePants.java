@@ -2,6 +2,7 @@ package com.littlehorizons.mod.items;
 
 import java.util.List;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -26,6 +27,11 @@ public class ItemLockablePants extends ItemPlasticPants {
     public ItemLockablePants() {
         setUnlocalizedName(LittleHorizonsMod.MODID + ".lockable_plastic_pants");
         setTextureName(LittleHorizonsMod.MODID + ":lockable_plastic_pants");
+    }
+
+    @Override
+    public void onUpdate(ItemStack stack, World world, Entity entity, int slot, boolean held) {
+        LockedPants.unmarkCarried(stack, world, entity);
     }
 
     @Override

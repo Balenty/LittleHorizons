@@ -1,5 +1,6 @@
 package com.littlehorizons.mod.table;
 
+import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -22,6 +23,9 @@ import com.littlehorizons.mod.entity.EntityHighChairSeat;
 import com.littlehorizons.mod.items.BabyMeal;
 import com.littlehorizons.mod.progress.LHAchievement;
 import com.littlehorizons.mod.progress.Progress;
+
+import cpw.mods.fml.common.FMLLog;
+import cpw.mods.fml.relauncher.ReflectionHelper;
 
 /**
  * Sitting, eating and being fed in a High Chair. The effect of a {@link BabyMeal} lasts {@link #SEATED_FACTOR} times as
@@ -149,6 +153,31 @@ public final class HighChair {
         return last != null && now >= last && now - last < COOLDOWN_TICKS;
     }
 
+    /** ItemFood.alwaysEdible, e.g. true for Golden Apples; null if the field was not found. */
+    private static final Field ALWAYS_EDIBLE = findAlwaysEdible();
+
+    private static Field findAlwaysEdible() {
+        try {
+            return ReflectionHelper.findField(ItemFood.class, "alwaysEdible", "field_77852_bZ");
+        } catch (RuntimeException e) {
+            FMLLog.warning("[LittleHorizons] ItemFood.alwaysEdible not found: %s", e);
+            return null;
+        }
+    }
+
+    /** Like eating by hand: some food can be eaten without being hungry. */
+    private static boolean canEat(EntityPlayer player, ItemStack food) {
+        boolean always = false;
+        if (ALWAYS_EDIBLE != null && food.getItem() instanceof ItemFood) {
+            try {
+                always = ALWAYS_EDIBLE.getBoolean(food.getItem());
+            } catch (IllegalAccessException ignored) {
+                // then only when hungry
+            }
+        }
+        return player.canEat(always);
+    }
+
     /** Uses the place the player looks at; the other one only if there is nothing to eat or drink on it. */
     private static void eatFromTray(World world, int x, int y, int z, EntityPlayer player) {
         TileEntity te = world.getTileEntity(x, y, z);
@@ -164,7 +193,7 @@ public final class HighChair {
             ItemStack before = stack.copy();
             ItemStack rest = ((BabyMeal) stack.getItem()).serve(stack, player, null);
             chair.set(place, finished(player, before, rest)); // the bottle or bowl stays
-        } else if (player.canEat(false)) {
+        } else if (canEat(player, stack)) {
             chair.set(place, eat(player, stack.copy()));
         } else {
             Chat.warn(player, "message.littlehorizons.high_chair.nothungry");
@@ -183,7 +212,7 @@ public final class HighChair {
             ItemStack rest = ((BabyMeal) held.getItem()).serve(held, eater, feeder);
             feeder.inventory.setInventorySlotContents(feeder.inventory.currentItem, finished(eater, before, rest));
         } else {
-            if (!eater.canEat(false)) {
+            if (!canEat(eater, held)) {
                 Chat.warn(feeder, "message.littlehorizons.high_chair.feed.nothungry", eaterName);
                 return false;
             }

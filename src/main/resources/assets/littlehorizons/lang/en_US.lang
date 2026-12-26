@@ -271,6 +271,7 @@ message.littlehorizons.wipes.nothing=You're already clean! Keep these handy for 
 item.littlehorizons.rash_cream.name=Diaper Rash Cream
 tooltip.littlehorizons.cream=Right-click while wearing a diaper: heals 2 hearts, Regeneration I (5s) & blocks rash for %d min.
 message.littlehorizons.cream.nodiaper=You need to be wearing a diaper to apply Diaper Rash Cream.
+message.littlehorizons.cream.cooldown=The cream is still soaking in. Try again in %d s.
 message.littlehorizons.cream.used=Soothing! Protected from diaper rash for %d minutes.
 
 item.littlehorizons.baby_bottle.name=Baby Bottle

@@ -23,21 +23,22 @@ import cpw.mods.fml.common.Loader;
  */
 public final class BaublesIntegration {
 
-    private static boolean initialized;
-    private static Method getBaublesMethod;
+    /** Set last: the client and the server thread of a single player game may both be the first to ask. */
+    private static volatile boolean initialized;
+    private static volatile Method getBaublesMethod;
 
     private BaublesIntegration() {}
 
     private static IInventory getBaubles(EntityPlayer player) {
         if (player == null || !Loader.isModLoaded("Baubles")) return null;
         if (!initialized) {
-            initialized = true;
             try {
                 Class<?> api = Class.forName("baubles.api.BaublesApi");
                 getBaublesMethod = api.getMethod("getBaubles", EntityPlayer.class);
             } catch (Throwable ignored) {
                 getBaublesMethod = null;
             }
+            initialized = true;
         }
         if (getBaublesMethod == null) return null;
         try {
@@ -132,6 +133,12 @@ public final class BaublesIntegration {
             if (s != null && s.getItem() instanceof ItemLockablePants) return i;
         }
         return -1;
+    }
+
+    /** The worn {@link ItemLockablePants} themselves, or null. */
+    public static ItemStack getLockablePants(EntityPlayer player) {
+        int slot = findLockablePants(player);
+        return slot < 0 ? null : getBaubles(player).getStackInSlot(slot);
     }
 
     /** Puts one of {@code pants} into the first free Belt slot (it refuses to be equipped the normal way). */
