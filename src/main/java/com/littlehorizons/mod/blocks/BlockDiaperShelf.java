@@ -27,13 +27,15 @@ import com.littlehorizons.mod.Chat;
 import com.littlehorizons.mod.LittleHorizonsMod;
 import com.littlehorizons.mod.items.ItemDiaper;
 
+import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * 2x2 drawer-like Diaper Shelf. Right-click with a clean diaper or care supply to store up to 64 per compartment;
  * left-click a quadrant to grab 1 fresh item (sneak-left-click for a stack). Sneak-right-click with an empty hand opens
- * a text box to name the shelf (shown on the top bar, kept on the item when broken). Nearby Changing Tables also pull
+ * a text box to name the shelf (shown on the top bar, kept on the item when broken). Right-click a compartment with a
+ * Drawer Key (Storage Drawers) to lock it to its item. Nearby Changing Tables also pull
  * Baby Powder and Wet Wipes automatically from the shelf. Block metadata and item damage are the color, see
  * {@link #dyeIndex}.
  */
@@ -194,6 +196,11 @@ public class BlockDiaperShelf extends BlockContainer {
         if (!isFrontSide(shelf.facing, side)) return false;
         if (world.isRemote) return true;
 
+        if (isDrawerKey(player.getHeldItem())) {
+            toggleLock(shelf, hitToSlot(shelf.facing, hitX, hitY, hitZ), player);
+            return true;
+        }
+
         long now = System.currentTimeMillis();
         Long prev = LAST_CLICK_MS.put(player.getUniqueID(), now);
         boolean doubleClick = prev != null && (now - prev) <= DOUBLE_CLICK_WINDOW_MS;
@@ -226,6 +233,35 @@ public class BlockDiaperShelf extends BlockContainer {
         }
         if (held != null) Chat.warn(player, "message.littlehorizons.shelf.not_allowed", held.getDisplayName());
         return true;
+    }
+
+    /** True for the Drawer Key of Storage Drawers (soft dependency), not for its other keys. */
+    private static boolean isDrawerKey(ItemStack stack) {
+        if (stack == null) return false;
+        Item key = GameRegistry.findItem("StorageDrawers", "upgradeLock");
+        return key != null && stack.getItem() == key;
+    }
+
+    /** Drawer Key: the compartment keeps its item type when it runs empty, or no longer does. */
+    private static void toggleLock(TileEntityDiaperShelf shelf, int slot, EntityPlayer player) {
+        ItemStack tmpl = shelf.getTemplate(slot);
+        if (tmpl == null || !shelf.toggleLock(slot)) {
+            Chat.warn(player, "message.littlehorizons.shelf.lock_empty");
+            return;
+        }
+        boolean locked = shelf.isLocked(slot);
+        shelf.getWorldObj()
+            .playSoundEffect(
+                shelf.xCoord + 0.5,
+                shelf.yCoord + 0.5,
+                shelf.zCoord + 0.5,
+                "random.click",
+                0.3F,
+                locked ? 0.6F : 0.5F);
+        Chat.flavor(
+            player,
+            locked ? "message.littlehorizons.shelf.locked" : "message.littlehorizons.shelf.unlocked",
+            tmpl.getDisplayName());
     }
 
     /** Storage Drawers 2x2 left-click: take 1 item (or 1 full stack while sneaking) from the clicked compartment. */

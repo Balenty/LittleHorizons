@@ -14,6 +14,7 @@ import com.littlehorizons.mod.items.ItemCleaningTool;
 import com.littlehorizons.mod.items.ItemDiaper;
 import com.littlehorizons.mod.items.ItemDiaperBooster;
 import com.littlehorizons.mod.items.LHItems;
+import com.littlehorizons.mod.undergarment.Undergarment;
 
 /** 18-slot inventory for {@link BlockDiaperPail}, compatible with hoppers and GregTech item pipes. */
 public class TileEntityDiaperPail extends TileEntityMatDecor implements ISidedInventory {
@@ -32,6 +33,24 @@ public class TileEntityDiaperPail extends TileEntityMatDecor implements ISidedIn
         return item == Item.getItemFromBlock(LHBlocks.UNDERPAD) || item == LHItems.FECES
             || item instanceof ItemCleaningTool
             || item instanceof ItemDiaperBooster;
+    }
+
+    /**
+     * True if a machine can clean or recycle {@code stack}. Automation only gets these items: the input filter of
+     * GregTech looks at item and damage only, so a clean, renamed or enchanted diaper would get into an Ore Washer or
+     * Centrifuge and block it.
+     */
+    public static boolean isProcessable(ItemStack stack) {
+        if (stack == null) return false;
+        Item item = stack.getItem();
+        if (item instanceof ItemDiaper) {
+            Undergarment u = Undergarment.of(stack);
+            boolean used = u.getLiquids() > 0 || u.getSolids() > 0;
+            return u.hasOnlyDiaperData() && used != u.isSoaked();
+        }
+        if (item instanceof ItemCleaningTool) return !ItemCleaningTool.isClean(stack);
+        if (item == Item.getItemFromBlock(LHBlocks.UNDERPAD)) return stack.getItemDamage() > 0;
+        return item == LHItems.FECES;
     }
 
     /** Tries to insert {@code stack} into the pail; returns true if at least one item was stored. */
@@ -156,7 +175,7 @@ public class TileEntityDiaperPail extends TileEntityMatDecor implements ISidedIn
 
     @Override
     public boolean canExtractItem(int slot, ItemStack stack, int side) {
-        return true;
+        return isProcessable(stack);
     }
 
     @Override

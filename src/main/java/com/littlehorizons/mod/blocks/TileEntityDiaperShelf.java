@@ -23,7 +23,8 @@ import com.littlehorizons.mod.undergarment.Undergarment;
 
 /**
  * 2x2 drawer-like nursery shelf storing up to {@link #MAX_PER_SLOT} identical clean diapers or care supplies per
- * compartment (even non-stackable ones, as long as damage and NBT are the same).
+ * compartment (even non-stackable ones, as long as damage and NBT are the same). A locked compartment keeps its item
+ * type when it runs empty, so automation can fill it up again.
  */
 public class TileEntityDiaperShelf extends TileEntity implements IInventory {
 
@@ -34,6 +35,8 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
     public int facing = 0;
     private final ItemStack[] templates = new ItemStack[SLOTS];
     private final int[] counts = new int[SLOTS];
+    /** A compartment has a template if it holds items or is locked, never otherwise. */
+    private final boolean[] locked = new boolean[SLOTS];
     private String label = "";
 
     @Override
@@ -103,6 +106,41 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
         return slot >= 0 && slot < SLOTS ? counts[slot] : 0;
     }
 
+    public boolean isLocked(int slot) {
+        return slot >= 0 && slot < SLOTS && locked[slot];
+    }
+
+    /**
+     * Locks or unlocks a compartment. An empty compartment without an item type can't be locked; unlocking an empty
+     * one makes it free again. Returns false if nothing changed.
+     */
+    public boolean toggleLock(int slot) {
+        if (slot < 0 || slot >= SLOTS) return false;
+        reconcileViews();
+        if (templates[slot] == null) return false;
+        locked[slot] = !locked[slot];
+        forgetIfEmpty(slot);
+        sync();
+        return true;
+    }
+
+    /** After items were taken out: an empty compartment forgets its item type unless it is locked. */
+    private void forgetIfEmpty(int c) {
+        if (counts[c] > 0) return;
+        counts[c] = 0;
+        if (!locked[c]) templates[c] = null;
+    }
+
+    /** True if the compartment can take any item. */
+    private boolean isFree(int c) {
+        return counts[c] <= 0 && !locked[c];
+    }
+
+    /** True if the compartment holds the same item or is empty and locked to it. */
+    private boolean matches(int c, ItemStack stack) {
+        return (counts[c] > 0 || locked[c]) && sameItem(templates[c], stack);
+    }
+
     private static boolean sameItem(ItemStack a, ItemStack b) {
         return a != null && b != null && a.isItemEqual(b) && ItemStack.areItemStackTagsEqual(a, b);
     }
@@ -114,19 +152,19 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
         int target = -1;
         // 1) Matching existing slot first
         for (int i = 0; i < SLOTS; i++) {
-            if (counts[i] > 0 && sameItem(templates[i], stack) && counts[i] < cap) {
+            if (matches(i, stack) && counts[i] < cap) {
                 target = i;
                 break;
             }
         }
         // 2) Preferred empty slot
-        if (target < 0 && preferredSlot >= 0 && preferredSlot < SLOTS && counts[preferredSlot] == 0) {
+        if (target < 0 && preferredSlot >= 0 && preferredSlot < SLOTS && isFree(preferredSlot)) {
             target = preferredSlot;
         }
         // 3) Any empty slot
         if (target < 0) {
             for (int i = 0; i < SLOTS; i++) {
-                if (counts[i] == 0) {
+                if (isFree(i)) {
                     target = i;
                     break;
                 }
@@ -136,7 +174,7 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
         int space = cap - counts[target];
         int move = Math.min(space, stack.stackSize);
         if (move <= 0) return 0;
-        if (counts[target] == 0) {
+        if (isFree(target)) {
             ItemStack tmpl = stack.copy();
             tmpl.stackSize = 1;
             templates[target] = tmpl;
@@ -154,16 +192,13 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
         ItemStack out = templates[slot].copy();
         out.stackSize = take;
         counts[slot] -= take;
-        if (counts[slot] <= 0) {
-            counts[slot] = 0;
-            templates[slot] = null;
-        }
+        forgetIfEmpty(slot);
         sync();
         return out;
     }
 
     /**
-     * Inserts all matching items from the player's inventory into already-occupied compartments (double right-click).
+     * Inserts all matching items from the player's inventory into compartments with the same item (double right-click).
      */
     public int insertAllMatching(EntityPlayer player) {
         int total = 0;
@@ -171,7 +206,7 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
             ItemStack s = player.inventory.mainInventory[invSlot];
             if (s == null || s.stackSize <= 0 || !isItemAllowed(s)) continue;
             for (int i = 0; i < SLOTS; i++) {
-                if (counts[i] > 0 && templates[i] != null && sameItem(templates[i], s)) {
+                if (matches(i, s)) {
                     int space = MAX_PER_SLOT - counts[i];
                     if (space > 0) {
                         int move = Math.min(space, s.stackSize);
@@ -208,10 +243,7 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
         ItemStack out = templates[s].copy();
         out.stackSize = 1;
         counts[s]--;
-        if (counts[s] <= 0) {
-            counts[s] = 0;
-            templates[s] = null;
-        }
+        forgetIfEmpty(s);
         sync();
         return out;
     }
@@ -260,17 +292,14 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
             ItemBabyPowderTin.consumeCharge(used);
         }
         counts[source]--;
-        if (counts[source] <= 0) {
-            counts[source] = 0;
-            templates[source] = null;
-        }
+        forgetIfEmpty(source);
         clearViews();
 
         if (used.stackSize > 0 && depositMatching(used) == 0) {
             // The source compartment is preferred if it just became free, so a single bottle stays where it is.
-            int free = counts[source] == 0 ? source : -1;
+            int free = isFree(source) ? source : -1;
             for (int i = 0; i < SLOTS && free < 0; i++) {
-                if (counts[i] == 0) free = i;
+                if (isFree(i)) free = i;
             }
             if (free >= 0) {
                 templates[free] = used;
@@ -287,10 +316,7 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
         for (int i = 0; i < SLOTS; i++) {
             if (counts[i] > 0 && templates[i] != null && templates[i].getItem() == item) {
                 counts[i]--;
-                if (counts[i] <= 0) {
-                    counts[i] = 0;
-                    templates[i] = null;
-                }
+                forgetIfEmpty(i);
                 sync();
                 return true;
             }
@@ -335,7 +361,7 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
             int limit = Math.max(MAX_PER_SLOT, counts[c]);
             counts[c] = Math.max(0, Math.min(limit, counts[c] + delta));
             if (counts[c] == 0) {
-                templates[c] = null;
+                forgetIfEmpty(c);
                 views[c] = null;
             }
             changed = true;
@@ -350,22 +376,22 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
         }
     }
 
-    /** Free space for {@code stack} in compartments that already hold the same item. */
+    /** Free space for {@code stack} in compartments that hold the same item or are locked to it. */
     private int matchingSpace(ItemStack stack) {
         int space = 0;
         for (int c = 0; c < SLOTS; c++) {
-            if (counts[c] > 0 && sameItem(templates[c], stack)) {
+            if (matches(c, stack)) {
                 space += Math.max(0, MAX_PER_SLOT - counts[c]);
             }
         }
         return space;
     }
 
-    /** Moves as much of {@code stack} as fits into compartments already holding the same item. */
+    /** Moves as much of {@code stack} as fits into compartments that hold the same item or are locked to it. */
     private int depositMatching(ItemStack stack) {
         int moved = 0;
         for (int c = 0; c < SLOTS && stack.stackSize > 0; c++) {
-            if (counts[c] > 0 && sameItem(templates[c], stack)) {
+            if (matches(c, stack)) {
                 int move = Math.min(MAX_PER_SLOT - counts[c], stack.stackSize);
                 if (move > 0) {
                     counts[c] += move;
@@ -423,10 +449,7 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
             views[c].stackSize = Math.max(0, views[c].stackSize - take);
             viewSizes[c] = views[c].stackSize;
         }
-        if (counts[c] <= 0) {
-            counts[c] = 0;
-            templates[c] = null;
-        }
+        forgetIfEmpty(c);
         sync();
         return out;
     }
@@ -456,19 +479,19 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
         viewSizes[c] = 0;
         if (stack == null || stack.stackSize <= 0) {
             counts[c] = Math.max(0, counts[c] - window);
-            if (counts[c] == 0) templates[c] = null;
-        } else if (counts[c] > 0 && sameItem(templates[c], stack)) {
+            forgetIfEmpty(c);
+        } else if (matches(c, stack)) {
             int limit = Math.max(MAX_PER_SLOT, counts[c]);
             int wanted = Math.max(0, counts[c] - window + stack.stackSize);
             counts[c] = Math.min(limit, wanted);
-            if (counts[c] == 0) templates[c] = null;
+            forgetIfEmpty(c);
             ejectSome(stack, wanted - limit);
         } else {
             // Another item: it replaces what the slot has shown, the caller has that now.
             counts[c] = Math.max(0, counts[c] - window);
-            if (counts[c] == 0) templates[c] = null;
+            forgetIfEmpty(c);
             int stored = 0;
-            if (counts[c] == 0 && isItemAllowed(stack)) {
+            if (isFree(c) && isItemAllowed(stack)) {
                 stored = Math.min(MAX_PER_SLOT, stack.stackSize);
                 ItemStack tmpl = stack.copy();
                 tmpl.stackSize = 1;
@@ -535,7 +558,7 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
         }
         int c = compartment(slot);
         if (c < 0) return false;
-        return counts[c] > 0 && templates[c] != null && sameItem(templates[c], stack) && counts[c] < MAX_PER_SLOT;
+        return matches(c, stack) && counts[c] < MAX_PER_SLOT;
     }
 
     private void sync() {
@@ -551,11 +574,12 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
         if (!label.isEmpty()) tag.setString("Label", label);
         NBTTagList list = new NBTTagList();
         for (int i = 0; i < SLOTS; i++) {
-            if (counts[i] <= 0 || templates[i] == null) continue;
+            if (templates[i] == null || counts[i] <= 0 && !locked[i]) continue;
             NBTTagCompound entry = new NBTTagCompound();
             templates[i].writeToNBT(entry);
             entry.setByte("Slot", (byte) i);
             entry.setInteger("ShelfCount", counts[i]);
+            if (locked[i]) entry.setBoolean("Locked", true);
             list.appendTag(entry);
         }
         tag.setTag("Items", list);
@@ -570,6 +594,7 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
         for (int i = 0; i < SLOTS; i++) {
             templates[i] = null;
             counts[i] = 0;
+            locked[i] = false;
         }
         NBTTagList list = tag.getTagList("Items", 10);
         for (int i = 0; i < list.tagCount(); i++) {
@@ -578,11 +603,14 @@ public class TileEntityDiaperShelf extends TileEntity implements IInventory {
             if (slot < SLOTS) {
                 templates[slot] = ItemStack.loadItemStackFromNBT(entry);
                 counts[slot] = entry.hasKey("ShelfCount") ? entry.getInteger("ShelfCount") : entry.getInteger("Count");
-                if (templates[slot] == null || counts[slot] <= 0) {
+                locked[slot] = entry.getBoolean("Locked");
+                if (templates[slot] == null || counts[slot] <= 0 && !locked[slot]) {
                     // e.g. an item of a mod that was removed
                     templates[slot] = null;
                     counts[slot] = 0;
+                    locked[slot] = false;
                 } else {
+                    counts[slot] = Math.max(0, counts[slot]);
                     templates[slot].stackSize = 1;
                 }
             }

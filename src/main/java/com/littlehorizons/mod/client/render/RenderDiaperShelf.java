@@ -1,7 +1,10 @@
 package com.littlehorizons.mod.client.render;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderBlocks;
+import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderItem;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.texture.TextureMap;
@@ -66,7 +69,9 @@ public class RenderDiaperShelf extends TileEntitySpecialRenderer implements IIte
             for (int i = 0; i < TileEntityDiaperShelf.SLOTS; i++) {
                 ItemStack tmpl = shelf.getTemplate(i);
                 int count = shelf.getCount(i);
-                if (tmpl == null || count <= 0) continue;
+                boolean locked = shelf.isLocked(i);
+                if (tmpl == null || count <= 0 && !locked) continue;
+                boolean ghost = count <= 0; // empty but locked: one pale item
                 int col = i % 2;
                 int row = i / 2;
                 double cx = col == 0 ? -0.22 : 0.22;
@@ -81,8 +86,8 @@ public class RenderDiaperShelf extends TileEntitySpecialRenderer implements IIte
                 double y0 = underpad ? cy + 0.034 : cy;
                 float scale = underpad ? 1.1F : 0.65F;
                 // One layer per 2 items; from FULL_LOOK_COUNT items on the compartment looks full
-                int layers = count == 2 ? 2 : (Math.min(count, FULL_LOOK_COUNT) + 1) / 2;
-                double zFront = 0.42;
+                int layers = ghost ? 1 : count == 2 ? 2 : (Math.min(count, FULL_LOOK_COUNT) + 1) / 2;
+                double zFront = ghost ? 0.30 : 0.42;
                 double zStep = 0.74 / 15.0; // spans from +0.42 (front) back to -0.32 (back wall) at max fill
                 for (int k = 0; k < layers; k++) {
                     if (playmat) {
@@ -97,6 +102,7 @@ public class RenderDiaperShelf extends TileEntitySpecialRenderer implements IIte
                 }
                 GL11.glColor4f(1F, 1F, 1F, 1F); // tinted items (Baby Bottle, Pacifier) leave their color behind
                 RenderItem.renderInFrame = false;
+                if (ghost) drawVeil(col, row, COLORS[color][0]);
 
                 // Small count label centered on the bar below the compartment (same size as the shelf label)
                 GL11.glPushMatrix();
@@ -105,7 +111,9 @@ public class RenderDiaperShelf extends TileEntitySpecialRenderer implements IIte
                 GL11.glDisable(GL11.GL_LIGHTING);
                 String txt = String.valueOf(count);
                 int w = Minecraft.getMinecraft().fontRenderer.getStringWidth(txt);
-                Minecraft.getMinecraft().fontRenderer.drawString(txt, -w / 2, -4, textColor);
+                int left = -(locked ? w + 7 : w) / 2;
+                Minecraft.getMinecraft().fontRenderer.drawString(txt, left, -4, textColor);
+                if (locked) drawPadlock(left + w + 1, -4, textColor);
                 GL11.glEnable(GL11.GL_LIGHTING);
                 GL11.glPopMatrix();
             }
@@ -125,6 +133,42 @@ public class RenderDiaperShelf extends TileEntitySpecialRenderer implements IIte
             }
         }
         GL11.glPopMatrix();
+    }
+
+    /** Covers a compartment with a translucent pane in the color of the shelf, so the item behind it looks pale. */
+    private static void drawVeil(int col, int row, int rgb) {
+        double x0 = col == 0 ? -0.42 : 0.04;
+        double x1 = col == 0 ? -0.04 : 0.42;
+        double y0 = row == 0 ? 0.54 : 0.08;
+        double y1 = row == 0 ? 0.92 : 0.46;
+        double z = 0.46;
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        GL11.glDisable(GL11.GL_LIGHTING);
+        GL11.glEnable(GL11.GL_BLEND);
+        OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
+        Tessellator t = Tessellator.instance;
+        t.startDrawingQuads();
+        // Unlit, so about as dark as the lit back wall behind it
+        t.setColorRGBA((rgb >> 16 & 255) * 3 / 5, (rgb >> 8 & 255) * 3 / 5, (rgb & 255) * 3 / 5, 150);
+        t.addVertex(x0, y0, z);
+        t.addVertex(x1, y0, z);
+        t.addVertex(x1, y1, z);
+        t.addVertex(x0, y1, z);
+        t.draw();
+        GL11.glDisable(GL11.GL_BLEND);
+        GL11.glEnable(GL11.GL_LIGHTING);
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
+        GL11.glColor4f(1F, 1F, 1F, 1F);
+    }
+
+    /** A 5x7 pixel padlock next to the count, in the same coordinates as the text. */
+    private static void drawPadlock(int x, int y, int rgb) {
+        int argb = 0xFF000000 | rgb;
+        Gui.drawRect(x + 1, y, x + 4, y + 1, argb);
+        Gui.drawRect(x + 1, y + 1, x + 2, y + 3, argb);
+        Gui.drawRect(x + 3, y + 1, x + 4, y + 3, argb);
+        Gui.drawRect(x, y + 3, x + 5, y + 7, argb);
+        GL11.glColor4f(1F, 1F, 1F, 1F);
     }
 
     /** Draws one Playmat standing upright with its pattern to the front; the position is its center. */

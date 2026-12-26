@@ -55,12 +55,13 @@ public final class WailaIntegration implements IWailaDataProvider {
         for (int i = 0; i < TileEntityDiaperShelf.SLOTS; i++) {
             ItemStack content = shelf.getTemplate(i);
             int count = shelf.getCount(i);
-            if (content == null || count <= 0) {
+            if (content == null || count <= 0 && !shelf.isLocked(i)) {
                 tip.add(StatCollector.translateToLocalFormatted("waila.littlehorizons.shelf.empty", i + 1));
             } else {
                 tip.add(
                     StatCollector.translateToLocalFormatted(
-                        "waila.littlehorizons.shelf.slot",
+                        shelf.isLocked(i) ? "waila.littlehorizons.shelf.slot_locked"
+                            : "waila.littlehorizons.shelf.slot",
                         i + 1,
                         content.getDisplayName(),
                         count));

@@ -380,7 +380,11 @@ message.littlehorizons.shelf.took=Took %s from the Diaper Shelf.
 message.littlehorizons.shelf.not_allowed=%s can't go into the Diaper Shelf. Diapers, Underpads, Rags and Mops have to be clean.
 message.littlehorizons.shelf.full=This Diaper Shelf is full!
 message.littlehorizons.shelf.empty=This Diaper Shelf is empty.
+message.littlehorizons.shelf.locked=Compartment locked to %s. It keeps its item type when it runs empty.
+message.littlehorizons.shelf.unlocked=Compartment with %s unlocked.
+message.littlehorizons.shelf.lock_empty=Put an item into this compartment first, then lock it.
 waila.littlehorizons.shelf.slot=#%d: %s [%d]
+waila.littlehorizons.shelf.slot_locked=#%d: %s [%d] (locked)
 waila.littlehorizons.shelf.empty=#%d: <Empty>
 waila.littlehorizons.shelf.limit=Stack Limit: %d
 
