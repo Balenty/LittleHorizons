@@ -66,6 +66,21 @@ public final class QuestIntegration {
         }
     }
 
+    /** The server has stopped: drop references to the closed world's quest and trade databases. */
+    public static void clear() {
+        active = false;
+        trading = false;
+        timer = 0;
+        if (Loader.isModLoaded("betterquesting")) {
+            try {
+                QuestChapter.clear();
+            } catch (Throwable ignored) {
+                // nothing to clean up if Better Questing was never active
+            }
+        }
+        VendingTrades.clear();
+    }
+
     private static void tradesFailed(Throwable t) {
         trading = false;
         FMLLog.warning("[LittleHorizons] No offers in the Vending Machine, it did not cooperate: %s", t);

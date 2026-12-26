@@ -167,5 +167,6 @@ public class LittleHorizonsMod {
         SettingsNotice.clear();
         BlockDiaperShelf.clear();
         NetworkHandler.clear();
+        QuestIntegration.clear();
     }
 }

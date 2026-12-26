@@ -1320,7 +1320,12 @@
         "ore:blockGlassIV x10",
         "ore:blockGlassLuV x10",
         "ore:blockGlassZPM x10",
-        "ore:blockGlassUV x10"
+        "ore:blockGlassUV x10",
+        "ore:blockGlassUHV x10",
+        "ore:blockGlassUEV x10",
+        "ore:blockGlassUIV x10",
+        "ore:blockGlassUMV x10",
+        "ore:blockGlassUXV x10"
       ],
       "icon": "@list:Casing_SolidSteel",
       "rewards": [

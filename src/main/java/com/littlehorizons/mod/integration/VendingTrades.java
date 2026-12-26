@@ -35,6 +35,10 @@ final class VendingTrades {
 
     private VendingTrades() {}
 
+    static void clear() {
+        TRADES.clear();
+    }
+
     static void install() throws Exception {
         TRADES.clear();
         JsonObject file;
@@ -125,9 +129,15 @@ final class VendingTrades {
             if (method.getName()
                 .equals("getTradeGroupsFromCategory")) byCategory = method;
         }
-        for (Object category : (Collection<?>) type.getMethod("getTradeCategories")
-            .invoke(database)) {
-            ((Collection<?>) byCategory.invoke(database, category)).removeAll(trades.keySet());
+        if (byCategory != null) {
+            Collection<?> categories = (Collection<?>) type.getMethod("getTradeCategories")
+                .invoke(database);
+            if (categories != null) {
+                for (Object category : categories) {
+                    Collection<?> inCategory = (Collection<?>) byCategory.invoke(database, category);
+                    if (inCategory != null) inCategory.removeAll(trades.keySet());
+                }
+            }
         }
 
         NBTTagList groups = new NBTTagList();

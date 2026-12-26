@@ -148,25 +148,6 @@ public final class DiaperFactory {
         return true;
     }
 
-    /**
-     * Type and design of a pack in the 7 bits that GregTech sends to the clients: 4 bits design, 2 bits type, 1 bit
-     * double.
-     */
-    static byte encodePack(ItemStack pack) {
-        DiaperType type = ItemDiaperPack.getType(pack);
-        int value = ItemDiaperPack.getDesign(pack)
-            .index() & 15;
-        for (int i = 0; i < TYPES.length; i++) {
-            if (type == TYPES[i] || type == TYPES[i].doubleVariant()) value |= i << 4;
-        }
-        return (byte) (type.doubled ? value | 64 : value);
-    }
-
-    static ItemStack decodePack(byte value) {
-        DiaperType type = TYPES[value >> 4 & 3];
-        return ItemDiaperPack.create((value & 64) != 0 ? type.doubleVariant() : type, DiaperDesign.byIndex(value & 15));
-    }
-
     /** For the quest chapter; null if the machine could not be registered. */
     public static ItemStack controller() {
         return controller == null ? null : controller.copy();

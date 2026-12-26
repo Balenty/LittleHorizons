@@ -30,6 +30,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import com.google.common.io.ByteArrayDataInput;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
+import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -37,7 +38,10 @@ import com.littlehorizons.mod.LHSounds;
 import com.littlehorizons.mod.LittleHorizonsMod;
 import com.littlehorizons.mod.items.ItemDiaperPack;
 import com.littlehorizons.mod.items.LHItems;
+import com.littlehorizons.mod.undergarment.DiaperDesign;
+import com.littlehorizons.mod.undergarment.DiaperType;
 
+import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.casing.Casings;
@@ -88,10 +92,38 @@ public class MTEDiaperFactory extends MTEExtendedPowerMultiBlockBase<MTEDiaperFa
 
     private static IStructureDefinition<MTEDiaperFactory> structure;
 
+    interface PackRenderer {
+
+        void render(IGregTechTileEntity tile, ExtendedFacing facing, ItemStack pack, int runTicks, double x, double y,
+            double z, float partialTicks);
+    }
+
+    private static PackRenderer packRenderer;
+    private static boolean packRendererLookedUp;
+
+    private static PackRenderer packRenderer() {
+        if (!packRendererLookedUp) {
+            packRendererLookedUp = true;
+            if (FMLCommonHandler.instance()
+                .getSide()
+                .isClient()) {
+                try {
+                    packRenderer = (PackRenderer) Class.forName("com.littlehorizons.mod.factory.DiaperFactoryRenderer")
+                        .getDeclaredConstructor()
+                        .newInstance();
+                } catch (Throwable ignored) {
+                    packRenderer = null;
+                }
+            }
+        }
+        return packRenderer;
+    }
+
     private int casings;
 
-    /** Server: the last product, encoded for the clients. */
-    private byte productData;
+    /** Server: the last product ({@link DiaperType#meta}, -1 if unknown) and design index, synced with render data. */
+    private int productType = -1;
+    private int productDesign;
     /** Client: the pack that is shown behind the glass. */
     private ItemStack shownPack;
     /** Server: the duration that was sent last. Client: the duration of the current run, 0 until it is known. */
@@ -185,30 +217,25 @@ public class MTEDiaperFactory extends MTEExtendedPowerMultiBlockBase<MTEDiaperFa
         return Casings.SolidSteelMachineCasing.getCasingTexture();
     }
 
-    /** GregTech sends this value to the clients whenever it changes. Between two runs the last product stays. */
-    @Override
-    public byte getUpdateData() {
-        ItemStack[] outputs = mOutputItems;
-        if (outputs != null && outputs.length > 0
-            && outputs[0] != null
-            && outputs[0].getItem() == LHItems.DIAPER_PACK) {
-            productData = DiaperFactory.encodePack(outputs[0]);
-        }
-        return productData;
-    }
-
-    @Override
-    public void onValueUpdate(byte value) {
-        shownPack = DiaperFactory.decodePack(value);
-    }
-
-    /** The duration does not fit into the value above. Sent again every second for players who come closer later. */
+    /** Syncs current product and run duration to clients on change and every second for late-arriving players. */
     @Override
     public void onPostTick(IGregTechTileEntity tile, long tick) {
         super.onPostTick(tile, tick);
         if (!tile.isServerSide() || mMaxProgresstime <= 0) return;
-        if (runTicks != mMaxProgresstime || tick % 20 == 0) {
+        int nextType = productType;
+        int nextDesign = productDesign;
+        ItemStack[] outputs = mOutputItems;
+        if (outputs != null && outputs.length > 0
+            && outputs[0] != null
+            && outputs[0].getItem() == LHItems.DIAPER_PACK) {
+            nextType = ItemDiaperPack.getType(outputs[0]).meta;
+            nextDesign = ItemDiaperPack.getDesign(outputs[0])
+                .index();
+        }
+        if (runTicks != mMaxProgresstime || productType != nextType || productDesign != nextDesign || tick % 20 == 0) {
             runTicks = mMaxProgresstime;
+            productType = nextType;
+            productDesign = nextDesign;
             sendRenderDataToClient(this);
         }
     }
@@ -216,19 +243,27 @@ public class MTEDiaperFactory extends MTEExtendedPowerMultiBlockBase<MTEDiaperFa
     @Override
     public void encodeRenderData(ByteBuf buffer) {
         buffer.writeInt(runTicks);
+        buffer.writeShort(productType);
+        buffer.writeShort(productDesign);
     }
 
     @Override
     public void decodeRenderData(ByteArrayDataInput buffer) {
         runTicks = buffer.readInt();
+        int type = buffer.readShort();
+        int design = buffer.readShort();
+        shownPack = type >= 0 ? ItemDiaperPack.create(DiaperType.byMeta(type), DiaperDesign.byIndex(design)) : null;
     }
 
     @Override
     public void renderTESR(double x, double y, double z, float partialTicks) {
         IGregTechTileEntity tile = getBaseMetaTileEntity();
-        if (tile == null || tile.getWorld() == null || !tile.isActive()) return;
+        if (tile == null || !tile.isClientSide() || tile.getWorld() == null || !tile.isActive()) return;
         if (shownPack == null || runTicks <= 0) return;
-        DiaperFactoryRenderer.render(tile, getExtendedFacing(), shownPack, runTicks, x, y, z, partialTicks);
+        PackRenderer renderer = packRenderer();
+        if (renderer != null) {
+            renderer.render(tile, getExtendedFacing(), shownPack, runTicks, x, y, z, partialTicks);
+        }
     }
 
     /** GregTech only asks whether there is a sound; ours is not in its list, see {@link #createSoundLoop}. */

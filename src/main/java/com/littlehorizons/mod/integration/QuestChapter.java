@@ -79,6 +79,12 @@ final class QuestChapter {
         return QUESTS.containsKey(id) ? id : null;
     }
 
+    static void clear() {
+        QUESTS.clear();
+        GOALS.clear();
+        line = null;
+    }
+
     // ---- installing --------------------------------------------------------------------------------------------
 
     static void install() throws Exception {
@@ -146,8 +152,10 @@ final class QuestChapter {
         changed |= !before.equals(line.writeToNBT(new NBTTagCompound(), null));
 
         // Quests of older versions that no longer exist.
-        for (JsonElement element : file.getAsJsonArray("removed")) {
-            changed |= QuestDatabase.INSTANCE.remove(id(element.getAsString())) != null;
+        if (file.has("removed")) {
+            for (JsonElement element : file.getAsJsonArray("removed")) {
+                changed |= QuestDatabase.INSTANCE.remove(id(element.getAsString())) != null;
+            }
         }
 
         // Better Questing skips the progress of quests it does not know, e.g. after an update of the default quests.
@@ -284,7 +292,8 @@ final class QuestChapter {
                 FMLLog.warning("[LittleHorizons] Quest chapter: fluid '%s' not found.", parts[0]);
             }
         }
-        // Checkbox quests, and quests whose items are all missing in this pack.
+        // Checkbox quests, and non-consume quests whose items are all missing in this pack.
+        if (consume && tasks.tagCount() == 0) return null;
         if (tasks.tagCount() == 0) task("bq_standard:checkbox", tasks);
         if (icon != null) {
             icon = (NBTTagCompound) icon.copy();

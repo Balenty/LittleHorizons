@@ -21,7 +21,7 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 
 /** Draws the Diaper Packs that move over the belt behind the glass, from left to right as seen from the front. */
 @SideOnly(Side.CLIENT)
-final class DiaperFactoryRenderer {
+final class DiaperFactoryRenderer implements MTEDiaperFactory.PackRenderer {
 
     /** The packs move one block above the belt, seen from the controller. */
     private static final int BLOCKS_UP = 2;
@@ -43,10 +43,14 @@ final class DiaperFactoryRenderer {
 
     private static final FloatBuffer MATRIX = BufferUtils.createFloatBuffer(16);
 
-    private DiaperFactoryRenderer() {}
+    /** Reused across frames so rendering does not fire EntityConstructing events every tick. */
+    private EntityItem cachedEntity;
+
+    DiaperFactoryRenderer() {}
 
     /** {@code runTicks}: duration of the current run; the longer it is, the slower the packs move. */
-    static void render(IGregTechTileEntity tile, ExtendedFacing facing, ItemStack pack, int runTicks, double x,
+    @Override
+    public void render(IGregTechTileEntity tile, ExtendedFacing facing, ItemStack pack, int runTicks, double x,
         double y, double z, float partialTicks) {
         World world = tile.getWorld();
         ForgeDirection up = facing.getRelativeUpInWorld();
@@ -64,31 +68,42 @@ final class DiaperFactoryRenderer {
             MIN_LIGHT);
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, light & 0xFFFF, light >>> 16);
 
-        GL11.glPushMatrix();
-        GL11.glTranslated(x + 0.5 + dx, y + 0.5 + dy, z + 0.5 + dz);
-        multiplyAxes(up, back.getOpposite());
-        // The item lighting would make the packs much darker if the machine faces east or west.
-        GL11.glDisable(GL11.GL_LIGHTING);
-
-        EntityItem entity = new EntityItem(world, 0, 0, 0, pack);
-        entity.hoverStart = 0.0F;
-        int ticks = Math.max(MIN_TICKS, runTicks);
-        double length = SPACING * PACKS;
-        double moved = (world.getTotalWorldTime() % ticks + partialTicks) / ticks * length;
-        RenderItem.renderInFrame = true;
-        for (int i = 0; i < PACKS; i++) {
-            GL11.glPushMatrix();
-            GL11.glTranslated(START + (i * SPACING + moved) % length, HEIGHT, 0);
-            GL11.glScalef(SCALE, SCALE, SCALE);
-            RenderManager.instance.renderEntityWithPosYaw(entity, 0, 0, 0, 0, 0);
-            GL11.glPopMatrix();
+        if (cachedEntity == null || cachedEntity.worldObj != world) {
+            cachedEntity = new EntityItem(world, 0, 0, 0, pack);
+            cachedEntity.hoverStart = 0.0F;
+        } else {
+            cachedEntity.setEntityItemStack(pack);
         }
-        RenderItem.renderInFrame = false;
 
-        GL11.glColor4f(1F, 1F, 1F, 1F); // the tinted label leaves its color behind
-        GL11.glEnable(GL11.GL_LIGHTING);
-        GL11.glPopMatrix();
-        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, oldLightX, oldLightY);
+        GL11.glPushAttrib(GL11.GL_LIGHTING_BIT | GL11.GL_CURRENT_BIT);
+        GL11.glPushMatrix();
+        boolean prevInFrame = RenderItem.renderInFrame;
+        try {
+            GL11.glTranslated(x + 0.5 + dx, y + 0.5 + dy, z + 0.5 + dz);
+            multiplyAxes(up, back.getOpposite());
+            // The item lighting would make the packs much darker if the machine faces east or west.
+            GL11.glDisable(GL11.GL_LIGHTING);
+
+            int ticks = Math.max(MIN_TICKS, runTicks);
+            double length = SPACING * PACKS;
+            double moved = (world.getTotalWorldTime() % ticks + partialTicks) / ticks * length;
+            RenderItem.renderInFrame = true;
+            for (int i = 0; i < PACKS; i++) {
+                GL11.glPushMatrix();
+                try {
+                    GL11.glTranslated(START + (i * SPACING + moved) % length, HEIGHT, 0);
+                    GL11.glScalef(SCALE, SCALE, SCALE);
+                    RenderManager.instance.renderEntityWithPosYaw(cachedEntity, 0, 0, 0, 0, 0);
+                } finally {
+                    GL11.glPopMatrix();
+                }
+            }
+        } finally {
+            RenderItem.renderInFrame = prevInFrame;
+            GL11.glPopMatrix();
+            GL11.glPopAttrib();
+            OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, oldLightX, oldLightY);
+        }
     }
 
     /**
