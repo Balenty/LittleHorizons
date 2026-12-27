@@ -155,8 +155,8 @@ take care of your friends and maybe even make it to the toilet in time.
 
 The full guide covers the items, recipes, machines, quests and config options in detail:
 
-- [English guide](docs/index.html)
-- [German guide](docs/index-DE.html) (Deutsch)
+- [English guide](https://balenty.github.io/LittleHorizons/)
+- [German guide](https://balenty.github.io/LittleHorizons//index-DE.html) (Deutsch)
 
 GitHub shows HTML files as source code. Download the file and open it in your browser to read it.
 
