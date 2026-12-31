@@ -13,6 +13,7 @@ import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
 import net.minecraft.item.EnumAction;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
@@ -35,10 +36,13 @@ import com.littlehorizons.mod.LHConfig;
 import com.littlehorizons.mod.LHSounds;
 import com.littlehorizons.mod.blocks.BlockCrib;
 import com.littlehorizons.mod.blocks.BlockDiaperShelf;
+import com.littlehorizons.mod.blocks.BlockPotty;
 import com.littlehorizons.mod.blocks.LHBlocks;
 import com.littlehorizons.mod.blocks.MatDecor;
+import com.littlehorizons.mod.effects.BathWater;
 import com.littlehorizons.mod.effects.DiaperEffects;
 import com.littlehorizons.mod.effects.PlushieBonus;
+import com.littlehorizons.mod.effects.SizeEffect;
 import com.littlehorizons.mod.integration.QuestIntegration;
 import com.littlehorizons.mod.items.BabyMeal;
 import com.littlehorizons.mod.items.ItemCleaningTool;
@@ -107,6 +111,8 @@ public class LHEvents {
             EntityPlayer player = (EntityPlayer) o;
             if ((serverTicks + player.getEntityId()) % 20 != 0) continue; // not all players in the same tick
             Metabolism.tick(player);
+            BathWater.update(player);
+            SizeEffect.update(player);
             ForcedPreset.sync(player);
             DiaperEffects.updateFullPenalty(player);
             DiaperEffects.updateRash(player);
@@ -193,6 +199,7 @@ public class LHEvents {
     public void onItemUseFinish(PlayerUseItemEvent.Finish event) {
         EntityPlayer player = event.entityPlayer;
         if (player.worldObj.isRemote || event.item == null) return;
+        if (event.item.getItem() == Items.milk_bucket) SizeEffect.end(player, true);
         EnumAction action = event.item.getItemUseAction();
         int hunger = FoodUtil.hungerOf(event.item);
         if (event.item.getItem() instanceof BabyMeal) {
@@ -395,6 +402,15 @@ public class LHEvents {
         if (event.entityLiving instanceof EntityPlayerMP && !event.entityLiving.worldObj.isRemote) {
             ToddlerLeash.releaseAll((EntityPlayer) event.entityLiving);
             LockedPants.onDeath((EntityPlayer) event.entityLiving);
+            SizeEffect.end((EntityPlayer) event.entityLiving, false);
+        }
+    }
+
+    /** Somebody comes into view: tells the watcher how big to draw them. */
+    @SubscribeEvent
+    public void onStartTracking(net.minecraftforge.event.entity.player.PlayerEvent.StartTracking event) {
+        if (event.target instanceof EntityPlayer && event.entityPlayer instanceof EntityPlayerMP) {
+            SizeEffect.sendTo((EntityPlayer) event.target, (EntityPlayerMP) event.entityPlayer);
         }
     }
 
@@ -494,6 +510,17 @@ public class LHEvents {
 
         if (event.action != PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK) return;
         if (block != Blocks.cauldron) return;
+        if (BlockPotty.isFilled(held)) {
+            event.setCanceled(true);
+            int level = world.getBlockMetadata(event.x, event.y, event.z);
+            if (level <= 0) {
+                Chat.warn(event.entityPlayer, "message.littlehorizons.potty.nowater");
+                return;
+            }
+            world.setBlockMetadataWithNotify(event.x, event.y, event.z, level - 1, 2);
+            BlockPotty.emptyHeld(event.entityPlayer);
+            return;
+        }
         boolean isDiaper = held.getItem() instanceof ItemDiaper;
         boolean isTool = held.getItem() instanceof ItemCleaningTool;
         boolean isUnderpad = held.getItem() == net.minecraft.item.Item.getItemFromBlock(LHBlocks.UNDERPAD);

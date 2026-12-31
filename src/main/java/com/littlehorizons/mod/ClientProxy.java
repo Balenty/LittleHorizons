@@ -18,6 +18,7 @@ import com.littlehorizons.mod.blocks.TileEntityDunny;
 import com.littlehorizons.mod.blocks.TileEntityHighChair;
 import com.littlehorizons.mod.blocks.TileEntityNightlight;
 import com.littlehorizons.mod.blocks.TileEntityPlushie;
+import com.littlehorizons.mod.blocks.TileEntityPotty;
 import com.littlehorizons.mod.blocks.TileEntityToyBlocks;
 import com.littlehorizons.mod.client.ClientEvents;
 import com.littlehorizons.mod.client.ClientHud;
@@ -36,16 +37,21 @@ import com.littlehorizons.mod.client.render.RenderNightlight;
 import com.littlehorizons.mod.client.render.RenderNothing;
 import com.littlehorizons.mod.client.render.RenderPlaypen;
 import com.littlehorizons.mod.client.render.RenderPlushie;
+import com.littlehorizons.mod.client.render.RenderPotty;
 import com.littlehorizons.mod.client.render.RenderRideOnCar;
 import com.littlehorizons.mod.client.render.RenderToyBlocks;
 import com.littlehorizons.mod.client.render.RenderUrinePuddle;
 import com.littlehorizons.mod.client.render.TableItemRenderer;
 import com.littlehorizons.mod.client.render.UnderpadItemRenderer;
+import com.littlehorizons.mod.entity.EntityDunnySeat;
 import com.littlehorizons.mod.entity.EntityHighChairSeat;
+import com.littlehorizons.mod.entity.EntityPottySeat;
 import com.littlehorizons.mod.entity.EntityRideOnCar;
 import com.littlehorizons.mod.integration.ChromaticTooltipsIntegration;
 import com.littlehorizons.mod.integration.DuraDisplayIntegration;
+import com.littlehorizons.mod.integration.NEIBrewing;
 import com.littlehorizons.mod.integration.NEIIntegration;
+import com.littlehorizons.mod.integration.NEISizeBuff;
 import com.littlehorizons.mod.items.LHItems;
 
 import cpw.mods.fml.client.registry.ClientRegistry;
@@ -64,6 +70,7 @@ public class ClientProxy extends CommonProxy {
             .register(clientEvents);
         MinecraftForge.EVENT_BUS.register(clientEvents); // render events (lying pose)
         ClientRegistry.registerKeyBinding(ClientEvents.KEY_HUD);
+        ClientRegistry.registerKeyBinding(ClientEvents.KEY_RELEASE);
         ClientHud hud = new ClientHud();
         FMLCommonHandler.instance()
             .bus()
@@ -104,6 +111,12 @@ public class ClientProxy extends CommonProxy {
         MinecraftForgeClient.registerItemRenderer(Item.getItemFromBlock(LHBlocks.HIGH_CHAIR), chairRender);
         RenderingRegistry.registerEntityRenderingHandler(EntityHighChairSeat.class, new RenderNothing());
 
+        RenderPotty pottyRender = new RenderPotty();
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityPotty.class, pottyRender);
+        MinecraftForgeClient.registerItemRenderer(Item.getItemFromBlock(LHBlocks.POTTY), pottyRender);
+        RenderingRegistry.registerEntityRenderingHandler(EntityPottySeat.class, new RenderNothing());
+        RenderingRegistry.registerEntityRenderingHandler(EntityDunnySeat.class, new RenderNothing());
+
         MatDecor.renderId = RenderingRegistry.getNextAvailableRenderId();
         RenderingRegistry.registerBlockHandler(new RenderMatDecor());
         BlockDiaperPail.renderId = RenderingRegistry.getNextAvailableRenderId();
@@ -133,5 +146,7 @@ public class ClientProxy extends CommonProxy {
         DuraDisplayIntegration.register();
         ChromaticTooltipsIntegration.register();
         NEIIntegration.register();
+        NEISizeBuff.register();
+        NEIBrewing.register();
     }
 }

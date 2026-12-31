@@ -120,7 +120,7 @@ public class ClientHud {
         boolean unlimited = liveWorn != null ? liveWorn.isUnlimited() : st.unlimitedDiaper;
         if (unlimited) {
             // The void swallows everything: clean, except for a short moment right after an accident.
-            boolean[] flash = VoidFlash.update(-1, st.liquids, st.solids);
+            boolean[] flash = VoidFlash.update(-1, st.liquids - st.water, st.solids);
             hasWet = flash[0];
             hasMess = flash[1];
         }

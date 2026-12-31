@@ -398,10 +398,88 @@ public final class Metabolism {
      */
     private void onAccident() {
         Undergarment u = Undergarment.worn(player);
-        String stage;
         // No diaper: with trousers on it ends up in the trousers, without anything it is plain embarrassing.
         boolean pants = u == null && player.getCurrentArmor(1) != null;
         boolean naked = u == null && !pants;
+        String stage = fill(u, pants);
+
+        Progress.accident(player, type == MetabolismType.Mess);
+        if (u == null) Progress.grant(player, LHAchievement.FORGOT_SOMETHING);
+        if (stage.equals("full")) Progress.grant(player, LHAchievement.FULL_HOUSE);
+        if (stage.equals("leak")) Progress.grant(player, LHAchievement.OVERFLOW_ERROR);
+        if (stage.equals("void")) Progress.grant(player, LHAchievement.WHERE_DID_IT_GO);
+
+        playSound();
+        if (naked) {
+            DiaperEffects.root(player, LHConfig.nakedFreezeSeconds * 20); // frozen with shame
+        } else {
+            DiaperEffects.root(player);
+        }
+        if (pants) DiaperEffects.soiledPants(player);
+        DiaperEffects.updateFullPenalty(player); // slows right away if the diaper just became full
+
+        if (LHConfig.accidentMessages) {
+            int variant = 1 + player.getRNG()
+                .nextInt(MESSAGE_VARIANTS);
+            Chat.warn(player, "message.littlehorizons.accident." + type.key() + "." + stage + "." + variant);
+        }
+    }
+
+    private void playSound() {
+        player.worldObj.playSoundAtEntity(
+            player,
+            type == MetabolismType.Wet ? LHSounds.ACCIDENT_WET : LHSounds.ACCIDENT_MESS,
+            1.0F,
+            1.0F);
+    }
+
+    /** Server side: operators may let go without an urge. */
+    public static boolean canReleaseAnytime(EntityPlayer player) {
+        return player.canCommandSenderUseCommand(2, "metabolism");
+    }
+
+    /**
+     * Server side: the player lets go on purpose (release key or the button in the metabolism window). Needs a diaper
+     * and, except for operators, a type that is switched on and a current urge. It fills the diaper like an accident,
+     * but it is none: no freeze, no
+     * accident count, and the usual pause follows.
+     */
+    public static void release(EntityPlayer player, MetabolismType type) {
+        if (!player.isEntityAlive()) return;
+        String key = "message.littlehorizons.release." + type.key() + ".";
+        MetabolismState state = MetabolismState.load(player, type);
+        boolean anytime = canReleaseAnytime(player);
+        if (!state.enabled && !anytime) {
+            Chat.warn(player, key + "off");
+            return;
+        }
+        Undergarment u = Undergarment.worn(player);
+        if (u == null) {
+            Chat.warn(player, "message.littlehorizons.release.nodiaper");
+            return;
+        }
+        if (state.pang != Pang.Minor && state.pang != Pang.Major && !anytime) {
+            Chat.warn(player, key + "nourge");
+            return;
+        }
+        Metabolism m = new Metabolism(player, type, state);
+        String stage = m.fill(u, false);
+        if (state.enabled) { // a type that is switched off does not tick, a pang would get stuck
+            state.resetState();
+            state.pressure = 0;
+            state.urgeCountdown = 0;
+            m.pangStart(Pang.Relief, DEFAULT_PANG_DURATION / 2); // the pause follows by itself
+            state.save(player);
+        }
+        m.playSound();
+        DiaperEffects.updateFullPenalty(player);
+        boolean over = stage.equals("leak");
+        Chat.warn(player, key + (over ? "leak" : stage.equals("full") ? "full" : "done"));
+    }
+
+    /** Puts one unit where it belongs and returns the stage for the chat message. */
+    private String fill(Undergarment u, boolean pants) {
+        String stage;
         if (u == null) {
             stage = pants ? "pants" : "naked";
             if (!player.worldObj.isRemote && canLeak(player)) {
@@ -452,30 +530,6 @@ public final class Metabolism {
                 }
             }
         }
-
-        Progress.accident(player, type == MetabolismType.Mess);
-        if (u == null) Progress.grant(player, LHAchievement.FORGOT_SOMETHING);
-        if (stage.equals("full")) Progress.grant(player, LHAchievement.FULL_HOUSE);
-        if (stage.equals("leak")) Progress.grant(player, LHAchievement.OVERFLOW_ERROR);
-        if (stage.equals("void")) Progress.grant(player, LHAchievement.WHERE_DID_IT_GO);
-
-        player.worldObj.playSoundAtEntity(
-            player,
-            type == MetabolismType.Wet ? LHSounds.ACCIDENT_WET : LHSounds.ACCIDENT_MESS,
-            1.0F,
-            1.0F);
-        if (naked) {
-            DiaperEffects.root(player, LHConfig.nakedFreezeSeconds * 20); // frozen with shame
-        } else {
-            DiaperEffects.root(player);
-        }
-        if (pants) DiaperEffects.soiledPants(player);
-        DiaperEffects.updateFullPenalty(player); // slows right away if the diaper just became full
-
-        if (LHConfig.accidentMessages) {
-            int variant = 1 + player.getRNG()
-                .nextInt(MESSAGE_VARIANTS);
-            Chat.warn(player, "message.littlehorizons.accident." + type.key() + "." + stage + "." + variant);
-        }
+        return stage;
     }
 }

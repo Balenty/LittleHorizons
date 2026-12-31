@@ -10,7 +10,9 @@ import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
 import com.littlehorizons.mod.blocks.BlockDiaperShelf;
+import com.littlehorizons.mod.blocks.BlockPotty;
 import com.littlehorizons.mod.blocks.TileEntityDiaperShelf;
+import com.littlehorizons.mod.blocks.TileEntityPotty;
 
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -18,8 +20,9 @@ import mcp.mobius.waila.api.IWailaDataProvider;
 import mcp.mobius.waila.api.IWailaRegistrar;
 
 /**
- * Waila soft integration: lists the 4 compartments of a Diaper Shelf like the tooltip of Storage Drawers. Waila loads
- * this class itself through the "register" IMC message, so it is never touched without Waila.
+ * Waila soft integration: lists the 4 compartments of a Diaper Shelf like the tooltip of Storage Drawers and
+ * shows how full a Potty is. Waila loads this class itself through the "register" IMC message, so it is never touched
+ * without Waila.
  */
 public final class WailaIntegration implements IWailaDataProvider {
 
@@ -29,6 +32,7 @@ public final class WailaIntegration implements IWailaDataProvider {
     public static void register(IWailaRegistrar registrar) {
         WailaIntegration provider = new WailaIntegration();
         registrar.registerBodyProvider(provider, BlockDiaperShelf.class);
+        registrar.registerBodyProvider(provider, BlockPotty.class);
         registrar.registerNBTProvider(provider, BlockDiaperShelf.class);
     }
 
@@ -46,6 +50,14 @@ public final class WailaIntegration implements IWailaDataProvider {
     @Override
     public List<String> getWailaBody(ItemStack stack, List<String> tip, IWailaDataAccessor accessor,
         IWailaConfigHandler config) {
+        if (accessor.getTileEntity() instanceof TileEntityPotty) {
+            tip.add(
+                StatCollector.translateToLocalFormatted(
+                    "tooltip.littlehorizons.potty.uses",
+                    ((TileEntityPotty) accessor.getTileEntity()).uses,
+                    TileEntityPotty.CAPACITY));
+            return tip;
+        }
         TileEntityDiaperShelf shelf = shelfOf(accessor);
         if (shelf == null) return tip;
         if (!shelf.getLabel()

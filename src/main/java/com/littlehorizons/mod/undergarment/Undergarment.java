@@ -17,6 +17,7 @@ import com.littlehorizons.mod.items.LHItems;
  * <li>{@code solids}: {@code 0..maxSolids}</li>
  * <li>{@code boosted}: {@code true} (present only when a booster is tucked in)</li>
  * <li>{@code boosterType}: {@link BoosterType#id} (absent for the Cellulose Booster)</li>
+ * <li>{@code water}: how much of {@code liquids} is only water (present only when greater than 0)</li>
  * </ul>
  * Every canonical key is always written in the same shape so GregTech's exact NBT recipe matching works uniformly for
  * freshly crafted, washed, printed, and used diapers.
@@ -38,6 +39,7 @@ public final class Undergarment {
     private static final String BOOSTED = "boosted";
     private static final String BOOSTER_TYPE = "boosterType";
     private static final String SOAKED = "soaked";
+    private static final String WATER = "water";
 
     private final ItemStack stack;
 
@@ -194,6 +196,20 @@ public final class Undergarment {
         return clamp(read(SOLIDS), getMaxSolids());
     }
 
+    /** The part of {@link #getLiquids} that is only water from outside. It never becomes Ammonia. */
+    public int getWater() {
+        return clamp(read(WATER), getLiquids());
+    }
+
+    /** Soaks up water, as much of it as still fits. */
+    public void addWater(int units) {
+        int before = getLiquids();
+        int water = getWater();
+        setLiquids(addCapped(before, units, getMaxLiquids()));
+        int added = getLiquids() - before;
+        if (added > 0) dataTag(stack).setInteger(WATER, water + added);
+    }
+
     public void setLiquids(int v) {
         writeCanonical(type(), design(), v, getSolids(), getBoosterType(), isSoaked());
     }
@@ -250,6 +266,7 @@ public final class Undergarment {
             bt = BOOSTER_NONE;
             soaked = false;
         }
+        int water = read(WATER);
         int maxL = maxLiquids(t, bt);
         int maxS = maxSolids(t, bt);
         stack.setItemDamage(t.meta);
@@ -262,6 +279,9 @@ public final class Undergarment {
         if (bt != BOOSTER_NONE) data.setBoolean(BOOSTED, true);
         if (bt > BOOSTER_CELLULOSE) data.setInteger(BOOSTER_TYPE, bt);
         if (soaked) data.setBoolean(SOAKED, true);
+        // The water share stays when something is added and can never be more than what is inside.
+        water = clamp(water, clamp(liquids, maxL));
+        if (water > 0) data.setInteger(WATER, water);
 
         NBTTagCompound root = stack.hasTagCompound() ? stack.getTagCompound() : new NBTTagCompound();
         root.removeTag("littlehorizons.design");

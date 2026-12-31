@@ -5,7 +5,9 @@ import net.minecraftforge.common.MinecraftForge;
 import com.littlehorizons.mod.blocks.BlockDiaperShelf;
 import com.littlehorizons.mod.blocks.LHBlocks;
 import com.littlehorizons.mod.command.CommandMetabolism;
+import com.littlehorizons.mod.entity.EntityDunnySeat;
 import com.littlehorizons.mod.entity.EntityHighChairSeat;
+import com.littlehorizons.mod.entity.EntityPottySeat;
 import com.littlehorizons.mod.entity.EntityRideOnCar;
 import com.littlehorizons.mod.events.LHEvents;
 import com.littlehorizons.mod.gui.LHGuiHandler;
@@ -76,6 +78,8 @@ public class LittleHorizonsMod {
         // Update every tick, so the ride is smooth for the driver and for others.
         EntityRegistry.registerModEntity(EntityRideOnCar.class, "ride_on_car", 0, this, 80, 1, false);
         EntityRegistry.registerModEntity(EntityHighChairSeat.class, "high_chair_seat", 1, this, 80, 20, false);
+        EntityRegistry.registerModEntity(EntityPottySeat.class, "potty_seat", 2, this, 80, 20, false);
+        EntityRegistry.registerModEntity(EntityDunnySeat.class, "dunny_seat", 3, this, 80, 20, false);
         proxy.registerRenderers();
     }
 

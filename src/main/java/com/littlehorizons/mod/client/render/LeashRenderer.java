@@ -11,6 +11,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import org.lwjgl.opengl.GL11;
 
 import com.littlehorizons.mod.network.LeashClient;
+import com.littlehorizons.mod.network.SizeClient;
 import com.littlehorizons.mod.undergarment.ToddlerLeash;
 
 import cpw.mods.fml.relauncher.Side;
@@ -53,7 +54,7 @@ public final class LeashRenderer {
         Minecraft mc = Minecraft.getMinecraft();
         // Tummy of the leashed player.
         double x0 = lerp(leashed.lastTickPosX, leashed.posX, pt);
-        double y0 = feetY(leashed, pt) + 1.0D;
+        double y0 = feetY(leashed, pt) + SizeClient.scaleOf(leashed.getEntityId());
         double z0 = lerp(leashed.lastTickPosZ, leashed.posZ, pt);
 
         // Right hand of the caretaker; in first person a point at the lower right of the view.
@@ -67,7 +68,8 @@ public final class LeashRenderer {
         double sin = Math.sin(yaw);
         double cos = Math.cos(yaw);
         double x1 = lerp(holder.lastTickPosX, holder.posX, pt) - sin * forward - cos * right;
-        double y1 = feetY(holder, pt) + (firstPerson ? 1.3D - 0.5D * Math.sin(pitch) : 0.8D);
+        double y1 = feetY(holder, pt)
+            + (firstPerson ? 1.3D - 0.5D * Math.sin(pitch) : 0.8D * SizeClient.scaleOf(holder.getEntityId()));
         double z1 = lerp(holder.lastTickPosZ, holder.posZ, pt) + cos * forward - sin * right;
 
         double dx = x1 - x0;

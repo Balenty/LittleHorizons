@@ -218,6 +218,14 @@ public class ItemDiaper extends ItemArmor implements ISpecialArmor {
         }
     }
 
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    private static void addWaterLine(List tooltip, Undergarment u) {
+        if (u.getWater() <= 0) return;
+        tooltip.add(
+            EnumChatFormatting.AQUA
+                + StatCollector.translateToLocalFormatted("tooltip.littlehorizons.undergarment.water", u.getWater()));
+    }
+
     @Override
     @SideOnly(Side.CLIENT)
     @SuppressWarnings({ "unchecked", "rawtypes" })
@@ -232,12 +240,14 @@ public class ItemDiaper extends ItemArmor implements ISpecialArmor {
                     "tooltip.littlehorizons.diaper.void.stored",
                     u.getLiquids(),
                     u.getSolids()));
+            addWaterLine(tooltip, u);
         } else {
             tooltip.add(
                 StatCollector.translateToLocalFormatted(
                     "tooltip.littlehorizons.undergarment.liquids",
                     u.getLiquids(),
                     u.getMaxLiquids()));
+            addWaterLine(tooltip, u);
             tooltip.add(
                 StatCollector.translateToLocalFormatted(
                     "tooltip.littlehorizons.undergarment.solids",

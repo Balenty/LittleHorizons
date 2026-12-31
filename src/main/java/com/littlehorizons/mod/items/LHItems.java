@@ -7,6 +7,7 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 
 import com.littlehorizons.mod.LHConfig;
+import com.littlehorizons.mod.effects.SizeEffect;
 import com.littlehorizons.mod.undergarment.BoosterType;
 
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -35,6 +36,8 @@ public final class LHItems {
     public static Fluid ACRYLIC_ACID;
     public static Item ACRYLIC_ACID_CELL;
     public static ItemWetWipes WET_WIPES;
+    public static ItemSizePotion POTION_SHRINKING;
+    public static ItemSizePotion POTION_GROWTH;
     public static ItemRashCream RASH_CREAM;
     public static ItemBabyBottle BABY_BOTTLE;
     public static ItemBabyBowl BABY_BOWL;
@@ -107,6 +110,10 @@ public final class LHItems {
         GameRegistry.registerItem(ACRYLIC_ACID_CELL, "acrylic_acid_cell");
         WET_WIPES = new ItemWetWipes();
         GameRegistry.registerItem(WET_WIPES, "wet_wipes");
+        POTION_SHRINKING = new ItemSizePotion("potion_shrinking", SizeEffect.SMALL);
+        GameRegistry.registerItem(POTION_SHRINKING, "potion_shrinking");
+        POTION_GROWTH = new ItemSizePotion("potion_growth", SizeEffect.BIG);
+        GameRegistry.registerItem(POTION_GROWTH, "potion_growth");
         RASH_CREAM = new ItemRashCream();
         GameRegistry.registerItem(RASH_CREAM, "rash_cream");
         BABY_BOTTLE = new ItemBabyBottle();

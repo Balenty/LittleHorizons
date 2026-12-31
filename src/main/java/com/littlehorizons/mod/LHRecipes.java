@@ -140,6 +140,10 @@ public final class LHRecipes {
         }
 
         // Dunny. The bottom row is "lever, stone" with the third slot empty, exactly as written in the wish list;
+        // Potty: on purpose cheap enough for the first minutes of a new world.
+        GameRegistry.addRecipe(
+            new ShapedOreRecipe(new ItemStack(LHBlocks.POTTY), "P  ", "PCP", 'P', "plankWood", 'C', Items.clay_ball));
+
         // shaped recipes may be mirrored, so lever on the right works as well. Change the pattern here if you like.
         GameRegistry.addRecipe(
             new ShapedOreRecipe(
@@ -320,6 +324,7 @@ public final class LHRecipes {
             RecipeSorter.Category.SHAPED,
             "after:minecraft:shaped");
         addRecolorRecipes(LHItems.RIDE_ON_CAR, brush);
+        addRecolorRecipes(Item.getItemFromBlock(LHBlocks.POTTY), brush);
         addRecolorRecipes(Item.getItemFromBlock(LHBlocks.DIAPER_SHELF), brush);
         if (!Loader.isModLoaded("gregtech")) {
             GameRegistry.addRecipe(

@@ -15,9 +15,13 @@ import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.littlehorizons.mod.LHConfig;
+import com.littlehorizons.mod.blocks.BlockPotty;
+import com.littlehorizons.mod.blocks.LHBlocks;
+import com.littlehorizons.mod.blocks.TileEntityPotty;
 import com.littlehorizons.mod.items.ItemDiaper;
 import com.littlehorizons.mod.items.ItemDiaperPack;
 import com.littlehorizons.mod.items.ItemMotive;
+import com.littlehorizons.mod.items.ItemPacifier;
 import com.littlehorizons.mod.items.LHItems;
 import com.littlehorizons.mod.undergarment.DiaperDesign;
 import com.littlehorizons.mod.undergarment.DiaperType;
@@ -36,6 +40,8 @@ import cpw.mods.fml.common.FMLLog;
  * a machine simply runs again until it is empty.
  * <p>
  * The Unpackager opens Diaper Packs, where the design and the number of diapers left are in the NBT.
+ * <p>
+ * Used Potties work the same way in the Extractor and the Fluid Extractor.
  * <p>
  * GregTech is only touched through reflection.
  */
@@ -75,22 +81,23 @@ public final class DiaperRecipeLookup {
     private DiaperRecipeLookup() {}
 
     /**
-     * The recipe ({@code gregtech.api.util.GTRecipe}) for the first diaper or Diaper Pack among the inputs that this
-     * machine can
-     * process, or null.
+     * The recipe ({@code gregtech.api.util.GTRecipe}) for the first diaper, Diaper Pack or used Potty among the
+     * inputs that this machine can process, or null.
      */
     public static Object findRecipe(Object backend, ItemStack[] items, FluidStack[] fluids) {
         if (items == null || SEARCHING.get() != null) return null;
         for (int i = 0; i < items.length; i++) {
             if (items[i] == null) continue;
             boolean pack = items[i].getItem() instanceof ItemDiaperPack;
-            if (!pack && !(items[i].getItem() instanceof ItemDiaper)) continue;
+            boolean potty = BlockPotty.isFilled(items[i]);
+            if (!pack && !potty && !(items[i].getItem() instanceof ItemDiaper)) continue;
             try {
                 if (access == null) access = new Access();
                 Machine machine = access.machines.get(backend);
                 if (machine == null) return null;
                 if (pack != (machine == Machine.UNPACKAGER)) continue;
-                Object recipe = pack ? unpack(items[i]) : recipe(machine, items, i, fluids);
+                Object recipe = pack ? unpack(items[i])
+                    : potty ? recyclePotty(machine, items[i]) : recipe(machine, items, i, fluids);
                 if (recipe != null) return recipe;
             } catch (Throwable t) {
                 if (!warned) {
@@ -111,11 +118,26 @@ public final class DiaperRecipeLookup {
         return access.create(pack, outputs, null, null, LHConfig.unpackagerTicks, LHConfig.unpackagerEUt);
     }
 
+    /** Both machines destroy the Potty. An empty one, or one without the wanted contents, has no recipe. */
+    private static Object recyclePotty(Machine machine, ItemStack potty) throws Exception {
+        if (!TileEntityPotty.hasOnlyPottyData(potty)) return null;
+        List<ItemStack> outputs = new ArrayList<ItemStack>();
+        FluidStack fluid = null;
+        if (machine == Machine.FLUID_EXTRACTOR) {
+            fluid = access.ammonia((long) TileEntityPotty.wetOf(potty) * LHConfig.fluidExtractorAmmoniaPerWetness);
+        } else if (machine == Machine.EXTRACTOR) {
+            int feces = TileEntityPotty.messyOf(potty) * LHConfig.extractorFecesPerMessiness;
+            if (feces > 0) outputs.add(new ItemStack(LHItems.FECES, Math.min(64, feces)));
+        }
+        return access.create(potty, outputs, null, fluid, LHConfig.extractorTicks, LHConfig.extractorEUt);
+    }
+
     private static Object recipe(Machine machine, ItemStack[] items, int index, FluidStack[] fluids) throws Exception {
         ItemStack stack = items[index];
         Undergarment u = Undergarment.of(stack);
         DiaperType type = u.type();
         int wet = u.getLiquids();
+        int urine = wet - u.getWater(); // water does not become Ammonia
         int messy = u.getSolids();
         boolean used = wet > 0 || messy > 0;
         boolean centrifuge = machine == Machine.CENTRIFUGE || machine == Machine.INDUSTRIAL_CENTRIFUGE;
@@ -141,7 +163,7 @@ public final class DiaperRecipeLookup {
                     stack,
                     GregTechIntegration.centrifugeOutputs(type, messy),
                     null,
-                    access.ammonia((long) wet * LHConfig.centrifugeAmmoniaPerWetness),
+                    access.fluid(urine, LHConfig.centrifugeAmmoniaPerWetness, u.getWater()),
                     LHConfig.centrifugeTicks,
                     LHConfig.centrifugeEUt);
             case EXTRACTOR:
@@ -149,11 +171,12 @@ public final class DiaperRecipeLookup {
                 outputs.add(new ItemStack(LHItems.FECES, Math.min(64, messy * LHConfig.extractorFecesPerMessiness)));
                 return access.create(stack, outputs, null, null, LHConfig.extractorTicks, LHConfig.extractorEUt);
             case FLUID_EXTRACTOR:
+                if (LHConfig.fluidExtractorAmmoniaPerWetness <= 0) return null;
                 return access.create(
                     stack,
                     outputs,
                     null,
-                    access.ammonia((long) wet * LHConfig.fluidExtractorAmmoniaPerWetness),
+                    access.fluid(urine, LHConfig.fluidExtractorAmmoniaPerWetness, u.getWater()),
                     LHConfig.extractorTicks,
                     LHConfig.extractorEUt);
             case ORE_WASHER:
@@ -273,14 +296,16 @@ public final class DiaperRecipeLookup {
         return n;
     }
 
+    /** A Centrifuge gives only one fluid per run, so the Ammonia comes out first and the water in the runs after it. */
     private static Object emptyVoidDiaper(ItemStack used) throws Exception {
         ItemStack rest = used.copy();
         rest.stackSize = 1;
         Undergarment u = Undergarment.of(rest);
+        int urine = u.getLiquids() - u.getWater();
         int wet = batch(
-            u.getLiquids(),
+            urine > 0 ? urine : u.getWater(),
             LHConfig.voidCentrifugeMaxWetPerRun,
-            LHConfig.centrifugeAmmoniaPerWetness,
+            urine > 0 ? LHConfig.centrifugeAmmoniaPerWetness : LHConfig.waterPerWetness,
             LHConfig.voidCentrifugeEUt <= 32 ? LV_TANK : MV_TANK);
         int messy = batch(
             u.getSolids(),
@@ -299,7 +324,7 @@ public final class DiaperRecipeLookup {
             used,
             outputs,
             null,
-            access.ammonia((long) wet * LHConfig.centrifugeAmmoniaPerWetness),
+            urine > 0 ? access.ammonia((long) wet * LHConfig.centrifugeAmmoniaPerWetness) : access.water(wet),
             LHConfig.voidCentrifugeTicks,
             LHConfig.voidCentrifugeEUt);
     }
@@ -323,11 +348,15 @@ public final class DiaperRecipeLookup {
         ItemStack cloth = Undergarment.create(DiaperType.CLOTH_DOUBLE, design, 2, 1, Undergarment.BOOSTER_NIGHT);
         ItemStack voidDiaper = Undergarment
             .create(DiaperType.VOID, DiaperDesign.byIndex(0), 1000, 100, Undergarment.BOOSTER_NONE);
+        ItemStack voidWater = Undergarment.createClean(DiaperType.VOID, DiaperDesign.byIndex(0));
+        Undergarment.of(voidWater)
+            .addWater(1000);
         FluidStack[] water = { new FluidStack(FluidRegistry.WATER, 16000) };
         if (LHConfig.centrifugeRecipe) {
             for (Machine m : new Machine[] { Machine.CENTRIFUGE, Machine.INDUSTRIAL_CENTRIFUGE }) {
                 check(m, plastic, null, true);
                 check(m, voidDiaper, null, true);
+                check(m, voidWater, null, true);
             }
         }
         if (LHConfig.extractorFecesPerMessiness > 0) check(Machine.EXTRACTOR, plastic, null, true);
@@ -335,6 +364,8 @@ public final class DiaperRecipeLookup {
         if (LHConfig.washerRecipe) check(Machine.ORE_WASHER, cloth, water, false);
         if (LHConfig.simpleWasherRecipe) check(Machine.SIMPLE_WASHER, cloth, water, false);
         checkPacks();
+        if (LHConfig.extractorFecesPerMessiness > 0) checkPotties(Machine.EXTRACTOR);
+        if (LHConfig.fluidExtractorAmmoniaPerWetness > 0) checkPotties(Machine.FLUID_EXTRACTOR);
         if (LHConfig.motiveRecipes) {
             checkDesign(Machine.PRINTER);
             checkDesign(Machine.ASSEMBLER);
@@ -379,6 +410,26 @@ public final class DiaperRecipeLookup {
             log(Machine.UNPACKAGER, pack.getDisplayName(), found, rejected);
         } catch (Throwable t) {
             FMLLog.warning("[LittleHorizons] Could not test the Diaper Pack recipes: %s", t);
+        }
+    }
+
+    private static void checkPotties(Machine machine) {
+        try {
+            ItemStack potty = new ItemStack(LHBlocks.POTTY, 1, 3);
+            TileEntityPotty.setContents(potty, 3, 2, 1);
+            boolean found = access.find(machine, new ItemStack[] { potty }, null, null) != null;
+            String rejected = "";
+            for (int color = 0; color < ItemPacifier.COLOR_KEYS.length; color++) {
+                ItemStack other = new ItemStack(LHBlocks.POTTY, 1, color);
+                TileEntityPotty.setContents(other, 1, 1, 1);
+                if (!access.accepts(machine, other)) rejected += " " + ItemPacifier.COLOR_KEYS[color];
+            }
+            log(machine, potty.getDisplayName(), found, rejected);
+            if (access.find(machine, new ItemStack[] { new ItemStack(LHBlocks.POTTY, 1, 3) }, null, null) != null) {
+                FMLLog.warning("[LittleHorizons] %s would destroy an empty Potty.", machine.field);
+            }
+        } catch (Throwable t) {
+            FMLLog.warning("[LittleHorizons] Could not test the Potty recipes: %s", t);
         }
     }
 
@@ -503,11 +554,23 @@ public final class DiaperRecipeLookup {
             return liters > 0 ? (FluidStack) getGas.invoke(ammonia, liters) : null;
         }
 
+        /** Null if nothing would come out. */
+        FluidStack water(int units) {
+            long liters = (long) units * LHConfig.waterPerWetness;
+            return liters > 0 ? new FluidStack(FluidRegistry.WATER, (int) Math.min(Integer.MAX_VALUE, liters)) : null;
+        }
+
+        /** For a machine with one fluid output: Ammonia, or Water if there is no Ammonia inside. */
+        FluidStack fluid(int urine, int ammoniaPerUnit, int water) throws Exception {
+            FluidStack out = ammonia((long) urine * ammoniaPerUnit);
+            return out != null ? out : water(water);
+        }
+
         FluidStack chlorine(long liters) throws Exception {
             return (FluidStack) getGas.invoke(chlorine, liters);
         }
 
-        /** One diaper or Diaper Pack in, matched with its exact NBT. Null if nothing would come out. */
+        /** One diaper, Diaper Pack or Potty in, matched with its exact NBT. Null if nothing would come out. */
         Object create(ItemStack diaper, List<ItemStack> outputs, FluidStack fluidIn, FluidStack fluidOut, int ticks,
             int euPerTick) throws Exception {
             if (outputs.isEmpty() && fluidOut == null) return null;

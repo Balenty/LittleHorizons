@@ -12,10 +12,13 @@
     "MixinEntityLivingBase",
     "MixinFurnaceRecipes",
     "MixinPathFinder",
-    "MixinSlot"
+    "MixinSlot",
+    "MixinTileEntityBrewingStand"
   ],
   "client": [
+    "MixinEntityRenderer",
     "MixinForgeHooksClient",
+    "MixinGuiContainer",
     "MixinPlayerControllerMP",
     "MixinRenderBiped",
     "MixinRenderPlayer"

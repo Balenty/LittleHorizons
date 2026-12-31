@@ -59,6 +59,15 @@ public final class LHConfig {
     public static boolean cauldronFeces = true;
     /** When false, disables all accident leakage: no Urine Puddles and no Feces drops. */
     public static boolean enableLeakage = true;
+    /** Bathing: a worn diaper soaks up water, one Wetness every so many seconds. */
+    public static boolean bathSoaking = true;
+    public static int bathSoakSeconds = 5;
+    /** Void Diaper: swallows source blocks of water while its wearer is in the water. */
+    public static boolean voidDiaperDrinksWater = true;
+    public static int voidDiaperWetPerWaterBlock = 10;
+    /** Potion of Shrinking and Potion of Growth, looks only. false = no recipes, and drinking does nothing. */
+    public static boolean sizePotions = true;
+    public static int sizePotionHours = 24;
     /** Average seconds until a Urine Puddle evaporates on its own (0 = never). */
     public static int puddleEvaporateSeconds = 600;
     /** How many Urine Puddles a Rag / Mop can wipe before reaching 0% (must be washed). */
@@ -145,6 +154,8 @@ public final class LHConfig {
     // ---- GregTech: the diapers are destroyed by these machines -------------------------------------------------
     /** Fluid Extractor (MV): litres of ammonia per wetness. 0 = no recipe. */
     public static int fluidExtractorAmmoniaPerWetness = 200;
+    /** Centrifuge and Fluid Extractor: litres of Water per Wet that is only water. */
+    public static int waterPerWetness = 100;
     /** Extractor (MV): feces per messiness. 0 = no recipe. */
     public static int extractorFecesPerMessiness = 4;
     /** Fluid Extractor: litres of methane per feces. 0 = no recipe. */
@@ -575,6 +586,41 @@ public final class LHConfig {
                 "effects",
                 true,
                 "When false, disables all accident leakage: no Urine Puddles and no Feces drops.");
+            bathSoaking = cfg.getBoolean(
+                "bathSoaking",
+                "effects",
+                true,
+                "A worn diaper soaks up water while you stand in it up to the hip. This water never becomes Ammonia.");
+            bathSoakSeconds = cfg
+                .getInt("bathSoakSeconds", "effects", 5, 1, 600, "Seconds in the water per 1 Wetness of water.");
+            voidDiaperDrinksWater = cfg.getBoolean(
+                "voidDiaperDrinksWater",
+                "effects",
+                true,
+                "A Void Diaper swallows one source block of water per second while its wearer is in the water up to the "
+                    + "hip. The blocks are gone.");
+            voidDiaperWetPerWaterBlock = cfg.getInt(
+                "voidDiaperWetPerWaterBlock",
+                "effects",
+                10,
+                1,
+                1000,
+                "Wetness a Void Diaper gets per swallowed block of water. With the default waterPerWetness of 100 L "
+                    + "a value of 10 gives back exactly the 1000 L of the block.");
+            sizePotions = cfg.getBoolean(
+                "sizePotions",
+                "effects",
+                true,
+                "Potion of Shrinking and Potion of Growth: a player looks smaller or bigger for a while. Looks only. "
+                    + "false = no recipes, and drinking one does nothing.");
+            // Replaces sizePotionMinutes (default 10); a new name, so that old config files get the new time.
+            sizePotionHours = cfg.getInt(
+                "sizePotionHours",
+                "effects",
+                24,
+                1,
+                1000,
+                "Hours a Potion of Shrinking or Potion of Growth lasts. Only the time in the game counts.");
             puddleEvaporateSeconds = cfg.getInt(
                 "puddleEvaporateSeconds",
                 "effects",
@@ -925,6 +971,13 @@ public final class LHConfig {
                 0,
                 100000,
                 "Fluid Extractor (MV): litres of ammonia per unit of wetness. The diaper is destroyed. 0 = no recipe.");
+            waterPerWetness = cfg.getInt(
+                "waterPerWetness",
+                g,
+                100,
+                0,
+                100000,
+                "Centrifuge and Fluid Extractor: litres of Water per unit of wetness that is only water. 0 = none.");
             extractorFecesPerMessiness = cfg.getInt(
                 "extractorFecesPerMessiness",
                 g,

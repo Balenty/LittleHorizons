@@ -30,7 +30,7 @@ take care of your friends and maybe even make it to the toilet in time.
   enjoy the nursery.
 - **It is made for playing together.** Many things work better with a friend, and the more personal ones only work if
   you allow them.
-- **There is always a next goal.** 81 quests and 48 achievements guide you through all of it.
+- **There is always a next goal.** 82 quests and 48 achievements guide you through all of it.
 
 ## Features
 
@@ -50,7 +50,7 @@ take care of your friends and maybe even make it to the toilet in time.
 - Full diapers slow you down, leaks leave slippery puddles, and waiting too long gives you a rash.
 - The HUD shows how full your diaper is, with one of 7 characters: White Wolf, Husky, Tiger, Bunny, Snow Leopard, Golden
   Retriever or Fox.
-- Prefer to stay dry? A visit to the Dunny resets your control.
+- Prefer to stay dry? A visit to the Dunny, or to the cheap Potty, resets your control.
 
 ### Diapers for every tier
 

@@ -39,6 +39,7 @@ public class ItemVariantBlock extends ItemBlock {
             && (field_150939_a == LHBlocks.PLUSHIE || field_150939_a == LHBlocks.TOY_BLOCKS
                 || field_150939_a == LHBlocks.NIGHTLIGHT
                 || field_150939_a == LHBlocks.HIGH_CHAIR
+                || field_150939_a == LHBlocks.POTTY
                 || field_150939_a == LHBlocks.PLAYPEN_RAIL
                 || field_150939_a == LHBlocks.PLAYPEN_GATE);
     }

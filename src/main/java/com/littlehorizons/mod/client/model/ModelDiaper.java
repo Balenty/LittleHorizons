@@ -8,6 +8,7 @@ import net.minecraft.item.ItemStack;
 
 import org.lwjgl.opengl.GL11;
 
+import com.littlehorizons.mod.entity.EntityToiletSeat;
 import com.littlehorizons.mod.items.ItemDiaper;
 import com.littlehorizons.mod.undergarment.DiaperDesign;
 import com.littlehorizons.mod.undergarment.Undergarment;
@@ -69,12 +70,14 @@ public class ModelDiaper extends ModelBiped {
         if (!u.isUnlimited()) return new double[] { u.getLiquidsPercent(), u.getSolidsPercent() };
         // Void Diaper: clean, only briefly tinted right after an accident.
         boolean[] flash = entity == null ? new boolean[2]
-            : com.littlehorizons.mod.client.VoidFlash.update(entity.getEntityId(), u.getLiquids(), u.getSolids());
+            : com.littlehorizons.mod.client.VoidFlash
+                .update(entity.getEntityId(), u.getLiquids() - u.getWater(), u.getSolids());
         return new double[] { flash[0] ? 0.6D : 0, flash[1] ? 0.6D : 0 };
     }
 
     /** Swelling steps {wet, messy} of a worn diaper for {@link #applyAnimation}, both 0 without a diaper. */
     static int[] buckets(ItemStack stack, Entity entity) {
+        if (EntityToiletSeat.hidesDiaper(entity)) return new int[2];
         double[] fill = visibleFill(stack == null ? null : Undergarment.of(stack), entity);
         return new int[] { bucket(fill[0]), bucket(fill[1]) };
     }
@@ -82,6 +85,7 @@ public class ModelDiaper extends ModelBiped {
     @Override
     public void render(Entity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw,
         float headPitch, float scale) {
+        if (EntityToiletSeat.hidesDiaper(entity)) return;
         // Lets the vanilla model compute the body pose (sneaking etc.); we only reuse the body transform.
         setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale, entity);
 

@@ -12,6 +12,8 @@ import net.minecraft.world.World;
 
 import com.littlehorizons.mod.Chat;
 import com.littlehorizons.mod.LittleHorizonsMod;
+import com.littlehorizons.mod.entity.EntityDunnySeat;
+import com.littlehorizons.mod.entity.EntityToiletSeat;
 import com.littlehorizons.mod.items.ItemDiaper;
 import com.littlehorizons.mod.metabolism.Metabolism;
 import com.littlehorizons.mod.progress.LHAchievement;
@@ -21,10 +23,13 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * The dunny (toilet). Right-click resets the control decay (the whole pang state machine) of every enabled
- * metabolism type of the player and flushes. Facing is stored in the metadata (0-3).
+ * The dunny (toilet). Right-click sits down; after a moment this resets the control decay (the whole pang state
+ * machine) of every enabled metabolism type of the player and flushes. Facing is stored in the metadata (0-3).
  */
 public class BlockDunny extends BlockContainer {
+
+    /** Part of the message keys. */
+    public static final String KEY = "dunny";
 
     public BlockDunny() {
         super(Material.rock);
@@ -74,8 +79,21 @@ public class BlockDunny extends BlockContainer {
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
         float hitY, float hitZ) {
         if (world.isRemote) return true; // swing the arm on the client, do the work on the server
-        int reset = Metabolism.resetControl(player);
-        if (reset > 0) {
+        if (BlockPotty.isFilled(player.getHeldItem())) {
+            BlockPotty.emptyHeld(player);
+            TileEntity dunny = world.getTileEntity(x, y, z);
+            if (dunny instanceof TileEntityDunny) ((TileEntityDunny) dunny).flush();
+            return true;
+        }
+        if (EntityToiletSeat.refuses(world, x, y, z, player, KEY)) return true;
+        int facing = world.getBlockMetadata(x, y, z) + 2 & 3; // the player looks out of the front
+        new EntityDunnySeat(world, x, y, z, facing).seat(player, facing);
+        return true;
+    }
+
+    /** Server side: the player has stayed on the Dunny long enough. */
+    public static void use(World world, int x, int y, int z, EntityPlayer player) {
+        if (Metabolism.resetControl(player) > 0) {
             TileEntity te = world.getTileEntity(x, y, z);
             if (te instanceof TileEntityDunny) ((TileEntityDunny) te).flush();
             Chat.flavor(player, "message.littlehorizons.dunny.used");
@@ -83,6 +101,5 @@ public class BlockDunny extends BlockContainer {
         } else {
             Chat.warn(player, "message.littlehorizons.dunny.disabled");
         }
-        return true;
     }
 }

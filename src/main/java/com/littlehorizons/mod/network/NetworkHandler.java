@@ -42,6 +42,8 @@ public final class NetworkHandler {
         CHANNEL.registerMessage(MessageAllowLock.Handler.class, MessageAllowLock.class, 5, Side.SERVER);
         CHANNEL.registerMessage(MessageLeash.Handler.class, MessageLeash.class, 6, Side.CLIENT);
         CHANNEL.registerMessage(MessageLeashPull.Handler.class, MessageLeashPull.class, 7, Side.CLIENT);
+        CHANNEL.registerMessage(MessageRelease.Handler.class, MessageRelease.class, 8, Side.SERVER);
+        CHANNEL.registerMessage(MessageSize.Handler.class, MessageSize.class, 9, Side.CLIENT);
     }
 
     public static void runOnServerThread(EntityPlayerMP player, Runnable task) {

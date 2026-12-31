@@ -5,6 +5,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import com.littlehorizons.mod.effects.DiaperEffects;
 import com.littlehorizons.mod.integration.BaublesIntegration;
 import com.littlehorizons.mod.metabolism.ForcedPreset;
+import com.littlehorizons.mod.metabolism.Metabolism;
 import com.littlehorizons.mod.metabolism.MetabolismPreset;
 import com.littlehorizons.mod.metabolism.MetabolismState;
 import com.littlehorizons.mod.metabolism.MetabolismType;
@@ -40,6 +41,8 @@ public class MessageState implements IMessage {
     public boolean unlimitedDiaper;
     public int boosterType;
     public int liquids, maxLiquids, solids, maxSolids;
+    /** The part of liquids that is only water. */
+    public int water;
     public int rashProtectKind;
     public int rashProtectSeconds;
     public int rashStingTicks;
@@ -50,6 +53,8 @@ public class MessageState implements IMessage {
     public boolean allowLeash;
     /** Ordinal of the preset an operator forced on this player, -1 = none. */
     public int forcedPreset = -1;
+    /** Operators may let go at any time, everybody else only during an urge. */
+    public boolean releaseAnytime;
 
     public MessageState() {}
 
@@ -77,6 +82,7 @@ public class MessageState implements IMessage {
             m.unlimitedDiaper = u.isUnlimited();
             m.boosterType = u.getBoosterType();
             m.liquids = u.getLiquids();
+            m.water = u.getWater();
             m.maxLiquids = u.getMaxLiquids();
             m.solids = u.getSolids();
             m.maxSolids = u.getMaxSolids();
@@ -89,6 +95,7 @@ public class MessageState implements IMessage {
         m.allowLeash = ToddlerLeash.isAllowed(player);
         MetabolismPreset forced = ForcedPreset.appliedTo(player);
         m.forcedPreset = forced == null ? -1 : forced.ordinal();
+        m.releaseAnytime = Metabolism.canReleaseAnytime(player);
         return m;
     }
 
@@ -112,6 +119,7 @@ public class MessageState implements IMessage {
         buf.writeBoolean(unlimitedDiaper);
         buf.writeByte(boosterType);
         buf.writeInt(liquids);
+        buf.writeInt(water);
         buf.writeInt(maxLiquids);
         buf.writeInt(solids);
         buf.writeInt(maxSolids);
@@ -122,6 +130,7 @@ public class MessageState implements IMessage {
         buf.writeBoolean(allowLock);
         buf.writeBoolean(allowLeash);
         buf.writeByte(forcedPreset);
+        buf.writeBoolean(releaseAnytime);
     }
 
     @Override
@@ -144,6 +153,7 @@ public class MessageState implements IMessage {
         unlimitedDiaper = buf.readBoolean();
         boosterType = buf.readUnsignedByte();
         liquids = buf.readInt();
+        water = buf.readInt();
         maxLiquids = buf.readInt();
         solids = buf.readInt();
         maxSolids = buf.readInt();
@@ -154,6 +164,7 @@ public class MessageState implements IMessage {
         allowLock = buf.readBoolean();
         allowLeash = buf.readBoolean();
         forcedPreset = buf.readByte();
+        releaseAnytime = buf.readBoolean();
     }
 
     public static class Handler implements IMessageHandler<MessageState, IMessage> {

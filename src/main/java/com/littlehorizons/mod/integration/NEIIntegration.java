@@ -90,12 +90,13 @@ public final class NEIIntegration {
             addBlock(addGroup, "group.littlehorizons.high_chair", LHBlocks.HIGH_CHAIR, BlockCrib.VARIANTS.length);
             addBlock(addGroup, "group.littlehorizons.playpen_rail", LHBlocks.PLAYPEN_RAIL, BlockCrib.VARIANTS.length);
             addBlock(addGroup, "group.littlehorizons.playpen_gate", LHBlocks.PLAYPEN_GATE, BlockCrib.VARIANTS.length);
+            addBlock(addGroup, "group.littlehorizons.potty", LHBlocks.POTTY, ItemPacifier.COLOR_KEYS.length);
             add(addGroup, "group.littlehorizons.onesie", range(LHItems.ONESIE, OnesieDesign.count()));
             add(addGroup, "group.littlehorizons.mittens", range(LHItems.MITTENS, ClothesDesign.COUNT));
             add(addGroup, "group.littlehorizons.booties", range(LHItems.BOOTIES, ClothesDesign.COUNT));
             add(addGroup, "group.littlehorizons.grippy_socks", range(LHItems.GRIPPY_SOCKS, ClothesDesign.COUNT));
             add(addGroup, "group.littlehorizons.bonnet", range(LHItems.BONNET, ClothesDesign.COUNT));
-            FMLLog.info("[LittleHorizons] Registered 32 NEI collapsible item groups.");
+            FMLLog.info("[LittleHorizons] Registered 33 NEI collapsible item groups.");
         } catch (Throwable t) {
             FMLLog.warning("[LittleHorizons] Could not register NEI collapsible item groups: %s", t);
         }

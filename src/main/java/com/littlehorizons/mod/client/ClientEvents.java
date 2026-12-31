@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.client.event.TextureStitchEvent;
@@ -27,6 +28,9 @@ import com.littlehorizons.mod.network.ClientState;
 import com.littlehorizons.mod.network.LeashClient;
 import com.littlehorizons.mod.network.LyingClient;
 import com.littlehorizons.mod.network.MessageLeashPull;
+import com.littlehorizons.mod.network.MessageRelease;
+import com.littlehorizons.mod.network.NetworkHandler;
+import com.littlehorizons.mod.network.SizeClient;
 
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -50,6 +54,12 @@ public class ClientEvents {
         Keyboard.KEY_NONE,
         "key.categories.littlehorizons");
 
+    /** Lets go on purpose during an urge: Wetness, with Sneak Messiness. Not bound by default. */
+    public static final KeyBinding KEY_RELEASE = new KeyBinding(
+        "key.littlehorizons.release",
+        Keyboard.KEY_NONE,
+        "key.categories.littlehorizons");
+
     @SubscribeEvent
     public void onTextureStitch(TextureStitchEvent.Pre event) {
         if (event.map.getTextureType() == 0 && com.littlehorizons.mod.items.LHItems.ACRYLIC_ACID != null) {
@@ -62,8 +72,11 @@ public class ClientEvents {
     @SubscribeEvent
     public void onKey(InputEvent.KeyInputEvent event) {
         if (KEY_HUD.isPressed()) ClientHud.visible = !ClientHud.visible;
-        if (!KEY_OPEN.isPressed()) return;
         Minecraft mc = Minecraft.getMinecraft();
+        if (KEY_RELEASE.isPressed() && mc.currentScreen == null && mc.thePlayer != null) {
+            NetworkHandler.CHANNEL.sendToServer(new MessageRelease(mc.thePlayer.isSneaking()));
+        }
+        if (!KEY_OPEN.isPressed()) return;
         if (mc.currentScreen == null && mc.thePlayer != null) {
             mc.displayGuiScreen(new GuiMetabolism());
         }
@@ -80,6 +93,7 @@ public class ClientEvents {
             LeashClient.clear();
             LyingClient.clear();
             ClientState.clear();
+            SizeClient.clear();
             return;
         }
         LeashClient.clearPullIfUnleashed(p.getEntityId());
@@ -154,7 +168,8 @@ public class ClientEvents {
             GL11.glTranslated(-shiftX, -shiftY, -shiftZ);
         }
         GL11.glTranslated(x, y, z);
-        GL11.glTranslated(-FEET_OFFSET * dx, LIFT, -FEET_OFFSET * dz);
+        float size = SizeClient.scaleOf(player.getEntityId()); // keeps the body centred and on the pad
+        GL11.glTranslated(-FEET_OFFSET * size * dx, LIFT * size, -FEET_OFFSET * size * dz);
         GL11.glRotatef(90F, dz, 0F, -dx); // head (up) swings towards the head direction
         GL11.glTranslated(-x, -y, -z);
         renderStack.push(new LyingRenderFrame(true, savedBody, savedPrevBody));
@@ -168,6 +183,49 @@ public class ClientEvents {
         GL11.glPopMatrix();
         event.entityPlayer.renderYawOffset = frame.savedBody;
         event.entityPlayer.prevRenderYawOffset = frame.savedPrevBody;
+    }
+
+    // ---- Potion of Shrinking / Growth ------------------------------------------------------------------------
+
+    /** Where the bottom of a sitting player is, above the position of the player. */
+    private static final double SIT_HEIGHT = 0.586;
+    /** Half of the body thickness: in a bed the model turns around the middle of the body. */
+    private static final double SLEEP_HEIGHT = 0.175;
+
+    /** One entry per player that is being drawn: was a matrix pushed for it? */
+    private final Deque<Boolean> sizeStack = new ArrayDeque<Boolean>();
+
+    /**
+     * Draws the whole player evenly smaller or bigger, standing on the same spot. LOWEST for the same reason as in
+     * onRenderPre. The coordinates of this event are the feet, also in the inventory window.
+     */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onRenderSizePre(RenderLivingEvent.Pre event) {
+        if (!(event.entity instanceof EntityPlayer)) return;
+        EntityPlayer player = (EntityPlayer) event.entity;
+        float size = SizeClient.scaleOf(player.getEntityId());
+        sizeStack.push(size != 1F);
+        if (size == 1F) return;
+        double x = event.x;
+        double y = event.y;
+        double z = event.z;
+        if (player.isPlayerSleeping()) {
+            // The model is moved from the head end to the feet by this vector, so its half is the middle of the body.
+            x += player.field_71079_bU * 0.5D;
+            y += player.field_71082_cx - SLEEP_HEIGHT;
+            z += player.field_71089_bV * 0.5D;
+        } else if (player.isRiding()) {
+            y += SIT_HEIGHT;
+        }
+        GL11.glPushMatrix();
+        GL11.glTranslated(x, y, z);
+        GL11.glScalef(size, size, size);
+        GL11.glTranslated(-x, -y, -z);
+    }
+
+    @SubscribeEvent
+    public void onRenderSizePost(RenderLivingEvent.Post event) {
+        if (event.entity instanceof EntityPlayer && !sizeStack.isEmpty() && sizeStack.pop()) GL11.glPopMatrix();
     }
 
     // ---- first person view while lying ---------------------------------------------------------------------------
@@ -202,14 +260,18 @@ public class ClientEvents {
         EntityPlayer p = mc.thePlayer;
         if (event.phase == TickEvent.Phase.START) {
             cameraShifted = false;
+            SizeCamera.pop(); // only if the last frame was cut short
             int facing = firstPersonLyingFacing();
+            if (facing < 0) SizeCamera.push(event.renderTickTime);
             if (facing < 0 || p == null) return;
             shiftX = CAMERA_FORWARD * HEAD_X[facing];
             shiftY = CAMERA_HEIGHT - 1.62;
             shiftZ = CAMERA_FORWARD * HEAD_Z[facing];
             move(p, shiftX, shiftY, shiftZ);
             cameraShifted = true;
-        } else if (cameraShifted) {
+        } else {
+            SizeCamera.pop();
+            if (!cameraShifted) return;
             cameraShifted = false;
             if (p != null) move(p, -shiftX, -shiftY, -shiftZ);
         }

@@ -21,6 +21,7 @@ import com.littlehorizons.mod.LHConfig;
 import com.littlehorizons.mod.LHRecipes;
 import com.littlehorizons.mod.blocks.BlockUnderpad;
 import com.littlehorizons.mod.blocks.LHBlocks;
+import com.littlehorizons.mod.blocks.TileEntityPotty;
 import com.littlehorizons.mod.factory.DiaperFactory;
 import com.littlehorizons.mod.items.BabyFoodSort;
 import com.littlehorizons.mod.items.ClothesDesign;
@@ -431,6 +432,20 @@ public final class GregTechIntegration {
                 LHConfig.voidCentrifugeEUt,
                 LHConfig.voidCentrifugeTicks,
                 new String[] { "Empties stored Wet/Messy", "into Ammonia & Feces.", "Keeps the Void Diaper." });
+            if (LHConfig.waterPerWetness > 0) {
+                ItemStack soaked = Undergarment.createClean(DiaperType.VOID, plain);
+                Undergarment.of(soaked)
+                    .addWater(wet);
+                api.addFake(
+                    api.centrifugeMaps(),
+                    new ItemStack[] { soaked },
+                    null,
+                    new ItemStack[] { Undergarment.createClean(DiaperType.VOID, plain) },
+                    new FluidStack(FluidRegistry.WATER, wet * LHConfig.waterPerWetness),
+                    LHConfig.voidCentrifugeEUt,
+                    LHConfig.voidCentrifugeTicks,
+                    new String[] { "Swallowed water comes out", "after all Ammonia.", "Keeps the Void Diaper." });
+            }
         }
     }
 
@@ -481,6 +496,18 @@ public final class GregTechIntegration {
                 count++;
             }
             FMLLog.info("[LittleHorizons] Registered %d fluid extractor recipes for diapers.", count);
+            for (int color = 0; color < ItemPacifier.COLOR_KEYS.length; color++) {
+                api.add(
+                    map,
+                    usedPotty(color),
+                    null,
+                    api.ammonia(LHConfig.fluidExtractorAmmoniaPerWetness),
+                    LHConfig.extractorEUt,
+                    LHConfig.extractorTicks,
+                    new String[] { "Any used Potty works.",
+                        "Ammonia: " + LHConfig.fluidExtractorAmmoniaPerWetness + " L per Wet use.",
+                        "Destroys the Potty." });
+            }
         }
         if (LHConfig.fluidExtractorPuddleAmmonia > 0) {
             int toolCount = 0;
@@ -507,6 +534,13 @@ public final class GregTechIntegration {
         }
     }
 
+    /** For NEI: used once, both Wet and Messy. {@link DiaperRecipeLookup} handles all other contents. */
+    private static ItemStack usedPotty(int color) {
+        ItemStack potty = new ItemStack(LHBlocks.POTTY, 1, color);
+        TileEntityPotty.setContents(potty, 1, 1, 1);
+        return potty;
+    }
+
     // ---- Extractor: feces per messiness ----------------------------------------------------------------------------
 
     private static void registerExtractor(Api api) throws Exception {
@@ -527,6 +561,18 @@ public final class GregTechIntegration {
             count++;
         }
         FMLLog.info("[LittleHorizons] Registered %d extractor recipes for diapers.", count);
+        if (LHConfig.extractorFecesPerMessiness <= 0) return;
+        for (int color = 0; color < ItemPacifier.COLOR_KEYS.length; color++) {
+            api.add(
+                map,
+                usedPotty(color),
+                new ItemStack[] { new ItemStack(LHItems.FECES, Math.min(64, LHConfig.extractorFecesPerMessiness)) },
+                null,
+                LHConfig.extractorEUt,
+                LHConfig.extractorTicks,
+                new String[] { "Any used Potty works.",
+                    "Feces: " + LHConfig.extractorFecesPerMessiness + " per Messy use.", "Destroys the Potty." });
+        }
     }
 
     // ---- Centrifuge: ammonia, fertilizer and recycled materials ----------------------------------------------------

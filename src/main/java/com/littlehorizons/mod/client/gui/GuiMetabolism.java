@@ -13,6 +13,7 @@ import com.littlehorizons.mod.metabolism.MetabolismType;
 import com.littlehorizons.mod.metabolism.Pang;
 import com.littlehorizons.mod.network.ClientState;
 import com.littlehorizons.mod.network.MessageAllowLock;
+import com.littlehorizons.mod.network.MessageRelease;
 import com.littlehorizons.mod.network.MessageRequestState;
 import com.littlehorizons.mod.network.MessageSetSettings;
 import com.littlehorizons.mod.network.MessageState;
@@ -36,8 +37,11 @@ public class GuiMetabolism extends GuiScreen implements SettingSlider.Listener {
     private static final int ID_LOCK = 122;
     private static final int ID_LEASH = 123;
     private static final int ID_PRESET = 130;
+    private static final int ID_RELEASE = 140;
 
     private static final int COL_W = 150;
+    /** The on/off switch and the Let Go button share one row. */
+    private static final int HALF_W = 74;
     private static final int SETTINGS = 5;
 
     // control, interval (seconds), controlDecay, intervalDecay, intensity
@@ -48,6 +52,7 @@ public class GuiMetabolism extends GuiScreen implements SettingSlider.Listener {
 
     private final SettingSlider[][] sliders = new SettingSlider[MessageState.TYPES][SETTINGS];
     private final GuiButton[] toggles = new GuiButton[MessageState.TYPES];
+    private final GuiButton[] releaseButtons = new GuiButton[MessageState.TYPES];
     private final double[][] values = new double[MessageState.TYPES][SETTINGS];
     private final boolean[] enabled = new boolean[MessageState.TYPES];
 
@@ -130,8 +135,10 @@ public class GuiMetabolism extends GuiScreen implements SettingSlider.Listener {
         }
         for (int t = 0; t < MessageState.TYPES; t++) {
             int x = columnX(t);
-            toggles[t] = new GuiButton(ID_TOGGLE + t, x, top + 28, COL_W, 18, toggleText(t));
+            toggles[t] = new GuiButton(ID_TOGGLE + t, x, top + 28, HALF_W, 18, toggleText(t));
             buttonList.add(toggles[t]);
+            releaseButtons[t] = new GuiButton(ID_RELEASE + t, x + COL_W - HALF_W, top + 28, HALF_W, 18, tr("release"));
+            buttonList.add(releaseButtons[t]);
             for (int i = 0; i < SETTINGS; i++) {
                 sliders[t][i] = new SettingSlider(
                     ID_SLIDER + t * 10 + i,
@@ -158,6 +165,7 @@ public class GuiMetabolism extends GuiScreen implements SettingSlider.Listener {
         leashButton = new GuiButton(ID_LEASH, width / 2 + 61, top + 192, 60, 20, leashText());
         buttonList.add(leashButton);
         updateLock();
+        updateRelease();
         buttonList.add(new GuiButton(ID_DONE, width / 2 + 123, top + 192, 32, 20, tr("done")));
         requestState();
     }
@@ -172,6 +180,18 @@ public class GuiMetabolism extends GuiScreen implements SettingSlider.Listener {
         for (int t = 0; t < MessageState.TYPES; t++) {
             toggles[t].enabled = forced < 0;
             for (int i = 0; i < SETTINGS; i++) sliders[t][i].enabled = forced < 0;
+        }
+    }
+
+    /** Let Go works during an urge with a diaper on, for operators always. The server checks it again. */
+    private void updateRelease() {
+        MessageState st = ClientState.latest;
+        for (int t = 0; t < MessageState.TYPES; t++) {
+            if (releaseButtons[t] == null) continue;
+            boolean urge = st != null && st.hasDiaper
+                && st.enabled[t]
+                && (st.pang[t] == Pang.Minor.ordinal() || st.pang[t] == Pang.Major.ordinal());
+            releaseButtons[t].enabled = urge || st != null && st.releaseAnytime;
         }
     }
 
@@ -235,6 +255,9 @@ public class GuiMetabolism extends GuiScreen implements SettingSlider.Listener {
             allowLeash = !allowLeash;
             leashButton.displayString = leashText();
             NetworkHandler.CHANNEL.sendToServer(new MessageAllowLock(MessageAllowLock.LEASH, allowLeash));
+        } else if (button.id >= ID_RELEASE && button.id < ID_RELEASE + MessageState.TYPES) {
+            int t = button.id - ID_RELEASE;
+            NetworkHandler.CHANNEL.sendToServer(new MessageRelease(MetabolismType.values()[t] == MetabolismType.Mess));
         } else if (button.id == ID_MOVE) {
             mc.displayGuiScreen(new GuiHudPosition(this));
         } else if (button.id >= ID_TOGGLE && button.id < ID_TOGGLE + MessageState.TYPES) {
@@ -251,6 +274,7 @@ public class GuiMetabolism extends GuiScreen implements SettingSlider.Listener {
         if (ticks % 20 == 0) requestState();
 
         MessageState st = ClientState.latest;
+        updateRelease();
         if (st == null) return;
         allowLock = st.allowLock;
         if (lockButton != null) lockButton.displayString = lockText();
@@ -317,6 +341,12 @@ public class GuiMetabolism extends GuiScreen implements SettingSlider.Listener {
         if (isOver(leashButton, mouseX, mouseY)) {
             headline = tr("allowleash.desc");
             headColor = 0xFFFF88;
+        }
+        for (int t = 0; t < MessageState.TYPES; t++) {
+            if (isOver(releaseButtons[t], mouseX, mouseY)) {
+                headline = tr(t == 0 ? "release.wet.desc" : "release.mess.desc");
+                headColor = 0xFFFF88;
+            }
         }
         drawCenteredString(fontRendererObj, headline, width / 2, top - 22, headColor);
         MessageState st = ClientState.latest;

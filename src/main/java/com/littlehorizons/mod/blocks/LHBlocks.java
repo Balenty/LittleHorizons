@@ -9,7 +9,9 @@ import net.minecraft.util.StatCollector;
 
 import com.littlehorizons.mod.LittleHorizonsMod;
 import com.littlehorizons.mod.effects.PlushieBonus;
+import com.littlehorizons.mod.items.ItemPacifier;
 
+import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -32,6 +34,7 @@ public final class LHBlocks {
     public static Block HIGH_CHAIR_TOP;
     public static Block PLAYPEN_RAIL;
     public static Block PLAYPEN_GATE;
+    public static Block POTTY;
 
     private LHBlocks() {}
 
@@ -92,6 +95,10 @@ public final class LHBlocks {
         PLAYPEN_GATE = new BlockPlaypenGate();
         GameRegistry.registerBlock(PLAYPEN_GATE, ItemPlaypen.class, "playpen_gate");
         GameRegistry.registerTileEntity(TileEntityPlaypen.class, LittleHorizonsMod.MODID + ":playpen");
+
+        POTTY = new BlockPotty();
+        GameRegistry.registerBlock(POTTY, ItemPotty.class, "potty");
+        GameRegistry.registerTileEntity(TileEntityPotty.class, LittleHorizonsMod.MODID + ":potty");
     }
 
     public static final class ItemBabyMobile extends ItemVariantBlock {
@@ -120,6 +127,35 @@ public final class LHBlocks {
                         PlushieBonus.potion(variant)
                             .getName()),
                     PlushieBonus.minutes(variant)));
+        }
+    }
+
+    public static final class ItemPotty extends ItemVariantBlock {
+
+        public ItemPotty(Block b) {
+            super(b, ItemPacifier.COLOR_KEYS, "color.littlehorizons.");
+        }
+
+        /** Used ones do not stack, so each is emptied by itself. */
+        @Override
+        public int getItemStackLimit(ItemStack stack) {
+            return TileEntityPotty.usesOf(stack) > 0 ? 1 : super.getItemStackLimit(stack);
+        }
+
+        @Override
+        @SideOnly(Side.CLIENT)
+        @SuppressWarnings({ "unchecked", "rawtypes" })
+        public void addInformation(ItemStack stack, EntityPlayer player, List tooltip, boolean advanced) {
+            tooltip.add(
+                StatCollector.translateToLocalFormatted(
+                    "tooltip.littlehorizons.potty.uses",
+                    TileEntityPotty.usesOf(stack),
+                    TileEntityPotty.CAPACITY));
+            tooltip.add(StatCollector.translateToLocal("tooltip.littlehorizons.potty.1"));
+            tooltip.add(StatCollector.translateToLocal("tooltip.littlehorizons.potty.2"));
+            if (TileEntityPotty.usesOf(stack) > 0 && Loader.isModLoaded("gregtech")) {
+                tooltip.add(StatCollector.translateToLocal("tooltip.littlehorizons.potty.3"));
+            }
         }
     }
 

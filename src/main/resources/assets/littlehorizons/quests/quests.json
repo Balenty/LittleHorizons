@@ -560,7 +560,7 @@
     {
       "id": "Q29",
       "title": "§a§lPorcelain Throne",
-      "desc": "Yes, there is a toilet in this mod. A visit to the Dunny resets your control, so you will have fewer accidents for a while.\n\nNobody forces you to use it, of course.",
+      "desc": "Yes, there is a toilet in this mod. Sit down on the Dunny for 5 seconds and your control is reset, so you will have fewer accidents for a while.\n\nNobody forces you to use it, of course.",
       "x": 176,
       "y": 128,
       "size": 24,
@@ -572,6 +572,23 @@
       ],
       "rewards": [
         "dreamcraft:CoinTechnician:0 x5"
+      ]
+    },
+    {
+      "id": "Q90",
+      "title": "§a§lPotty Break",
+      "desc": "No Dunny yet? A Potty costs next to nothing. Sit down when you feel an urge and stay for 5 seconds. Your diaper comes off for that and goes right back on.\n\n[note]After 4 uses it is full. Empty it at a Dunny or a Cauldron with Water, or right-click it with a Water Bucket.[/note]",
+      "x": 176,
+      "y": 176,
+      "size": 24,
+      "pre": [
+        "Q27"
+      ],
+      "items": [
+        "littlehorizons:potty:* x1"
+      ],
+      "rewards": [
+        "dreamcraft:CoinAdventure:0 x5"
       ]
     },
     {
